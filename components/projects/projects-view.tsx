@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/components/projects/project-card";
 import { NewProjectDialog } from "@/components/projects/new-project-dialog";
+import { toast } from "@/components/ui/toast";
 import { PROJECTS, type Project } from "@/lib/mock/projects";
 import { ORG } from "@/lib/mock/settings";
 
@@ -12,7 +13,14 @@ export function ProjectsView() {
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [newOpen, setNewOpen] = useState(false);
 
-  const addProject = (p: Project) => setProjects((xs) => (xs.some((x) => x.id === p.id) ? xs : [p, ...xs]));
+  const addProject = (p: Project) => {
+    if (projects.some((x) => x.id === p.id)) {
+      toast.warning("Project already exists", `A project named ${p.name} is already being monitored.`);
+      return;
+    }
+    setProjects((xs) => [p, ...xs]);
+    toast.success("Project created", `${p.name} is now capturing errors.`);
+  };
 
   return (
     <div className="mx-auto max-w-295 space-y-5">

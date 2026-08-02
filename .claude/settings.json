@@ -28,7 +28,10 @@
       "Bash(node -e \"const r=require\\('react-day-picker'\\); console.log\\(Object.keys\\(r\\).filter\\(k=>/^[A-Z]/.test\\(k\\)\\).join\\(', '\\)\\)\")",
       "Bash(node -e \"const {UI, DayFlag, SelectionState}=require\\('react-day-picker'\\); console.log\\('UI:', JSON.stringify\\(UI\\)\\); console.log\\('DayFlag:', JSON.stringify\\(DayFlag\\)\\); console.log\\('SelectionState:', JSON.stringify\\(SelectionState\\)\\);\")",
       "Read(//var/folders/46/wl24gtjx1q959dwwzxqc2cz00000gn/T/TemporaryItems/NSIRD_screencaptureui_rD6j8D/**)",
-      "Bash(mkdir -p \"app/\\(app\\)/projects/[id]\")"
+      "Bash(mkdir -p \"app/\\(app\\)/projects/[id]\")",
+      "Bash(/usr/bin/python3 -)",
+      "Bash(curl -sL -o /dev/null -w \"final=%{http_code} url=%{url_effective}\\\\n\" \"http://localhost:3000/issues/OBS-4821\")",
+      "Bash(curl -sL \"http://localhost:3000/issues/OBS-4821\")"
     ],
     "additionalDirectories": [
       "/Users/nilaysingh/Developer/products/obsly/obsly-frontend/src",

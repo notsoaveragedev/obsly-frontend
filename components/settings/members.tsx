@@ -17,6 +17,7 @@ import { Avatar } from "@/components/settings/setting-row";
 import { ChangeRoleDialog } from "@/components/settings/change-role-dialog";
 import { AssignProjectsDialog } from "@/components/settings/assign-projects-dialog";
 import { InviteMemberDialog } from "@/components/settings/invite-member-dialog";
+import { toast } from "@/components/ui/toast";
 import { MEMBERS, INVITES, ORG, SETTINGS_PROJECTS, type Invite, type Member, type MemberRole } from "@/lib/mock/settings";
 import { DEFAULT_ROLES } from "@/lib/mock/rbac";
 
@@ -59,8 +60,14 @@ export function Members() {
     setSelectedProjects(m.projects);
   };
 
-  const addInvite = (email: string, role: string) =>
+  const addInvite = (email: string, role: string) => {
+    if (invites.some((x) => x.email === email) || members.some((m) => m.email === email)) {
+      toast.warning("Already invited", `${email} already has access or a pending invite.`);
+      return;
+    }
     setInvites((xs) => [{ id: email, email, role, sentAgo: "just now" }, ...xs]);
+    toast.success("Invitation sent", `We emailed an invite to ${email}.`);
+  };
 
   const askRevoke = (inv: Invite) =>
     setConfirm({
@@ -68,7 +75,10 @@ export function Members() {
       description: <>Revoke the invite sent to {emphasize(inv.email)}? The link will stop working.</>,
       confirmLabel: "Revoke invite",
       destructive: true,
-      onConfirm: () => setInvites((xs) => xs.filter((x) => x.id !== inv.id)),
+      onConfirm: () => {
+        setInvites((xs) => xs.filter((x) => x.id !== inv.id));
+        toast.success("Invite revoked", `The invitation to ${inv.email} has been cancelled.`);
+      },
     });
 
   const askRemove = (m: Member) =>
@@ -77,11 +87,20 @@ export function Members() {
       description: <>Remove {emphasize(m.name)} from {ORG.name}? They will immediately lose access.</>,
       confirmLabel: "Remove member",
       destructive: true,
-      onConfirm: () => setMembers((xs) => xs.filter((x) => x.id !== m.id)),
+      onConfirm: () => {
+        setMembers((xs) => xs.filter((x) => x.id !== m.id));
+        toast.success("Member removed", `${m.name} no longer has access to ${ORG.name}.`);
+      },
     });
 
-  const changeRole = (id: string, r: MemberRole) => setMembers((xs) => xs.map((m) => (m.id === id ? { ...m, role: r } : m)));
-  const setProjects = (id: string, ids: string[]) => setMembers((xs) => xs.map((m) => (m.id === id ? { ...m, projects: ids } : m)));
+  const changeRole = (id: string, r: MemberRole) => {
+    setMembers((xs) => xs.map((m) => (m.id === id ? { ...m, role: r } : m)));
+    toast.success("Role updated", `${members.find((m) => m.id === id)?.name ?? "Member"} is now ${r}.`);
+  };
+  const setProjects = (id: string, ids: string[]) => {
+    setMembers((xs) => xs.map((m) => (m.id === id ? { ...m, projects: ids } : m)));
+    toast.success("Access updated", `${members.find((m) => m.id === id)?.name ?? "Member"} now has ${scopeLabel(ids).toLowerCase()}.`);
+  };
 
   return (
     <div className="space-y-4">

@@ -1,9 +1,8 @@
 "use client";
 
-import { Sparkles, Check, GitPullRequest, ExternalLink } from "lucide-react";
+import { Sparkles, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { StreamText } from "@/components/ui/stream-text";
 import { CopyButton } from "@/components/ui/copy-button";
 import { LiveDot } from "@/components/live-dot";
@@ -61,14 +60,6 @@ export function AiRootCause() {
                 </div>
               ))}
             </pre>
-          </div>
-          <div className="mt-2.5 flex items-center gap-2">
-            <Button size="sm">
-              <GitPullRequest size={13} /> Create PR
-            </Button>
-            <Button variant="outline" size="sm">
-              <ExternalLink size={13} /> Open in editor
-            </Button>
           </div>
         </div>
       </div>

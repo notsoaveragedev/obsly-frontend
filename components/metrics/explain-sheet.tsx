@@ -5,6 +5,7 @@ import { Sparkles, Link2, Bug, Bell } from "lucide-react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { StreamText } from "@/components/ui/stream-text";
+import { toast } from "@/components/ui/toast";
 import type { Metric } from "@/lib/mock/metrics";
 
 type ExplainSheetProps = {
@@ -70,7 +71,10 @@ export function ExplainSheet({ metric, onClose }: ExplainSheetProps) {
               <Button onClick={openIssue}>
                 <Bug size={14} /> Open related issue
               </Button>
-              <Button variant="outline">
+              <Button
+                variant="outline"
+                onClick={() => toast.success("Alert created", `We'll notify you if ${metric.name} spikes like this again.`)}
+              >
                 <Bell size={14} /> Alert me
               </Button>
             </div>

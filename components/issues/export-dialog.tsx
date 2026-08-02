@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { FileText, Braces, FileDown, Download, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const FORMATS: { value: string; label: string; ext: string; hint: string; icon: LucideIcon }[] = [
@@ -24,6 +25,12 @@ export function ExportDialog({ open, onOpenChange, scopeLabel }: ExportDialogPro
   const handleOpenChange = (next: boolean) => {
     if (!next) setFormat("csv");
     onOpenChange(next);
+  };
+
+  const startExport = () => {
+    const ext = FORMATS.find((f) => f.value === format)?.ext ?? "";
+    handleOpenChange(false);
+    toast.success("Export started", `${scopeLabel} will download as a ${ext} file shortly.`);
   };
 
   return (
@@ -68,7 +75,7 @@ export function ExportDialog({ open, onOpenChange, scopeLabel }: ExportDialogPro
             <Button variant="secondary" size="sm" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            <Button size="sm" onClick={() => handleOpenChange(false)}>
+            <Button size="sm" onClick={startExport}>
               <Download size={14} /> Export {FORMATS.find((f) => f.value === format)?.ext}
             </Button>
           </div>

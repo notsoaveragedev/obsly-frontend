@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon, Monitor, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const THEMES = [
@@ -29,6 +30,7 @@ export function Appearance() {
     setAccent(a.value);
     const root = document.documentElement;
     for (const v of ["--primary", "--brand", "--ring"]) root.style.setProperty(v, a.hsl);
+    toast.success("Accent updated", `Switched the accent color to ${a.value}.`);
   };
 
   return (

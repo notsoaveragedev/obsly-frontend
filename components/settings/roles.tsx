@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RoleEditor } from "@/components/settings/role-editor";
+import { toast } from "@/components/ui/toast";
 import { DEFAULT_ROLES, PERMISSION_COUNT, type Role } from "@/lib/mock/rbac";
 
 const blankRole = (): Role => ({
@@ -25,12 +26,14 @@ export function Roles() {
 
   const save = () => {
     if (!draft) return;
-    if (draft.id === "") {
+    const isNew = draft.id === "";
+    if (isNew) {
       setRoles((rs) => [...rs, { ...draft, id: crypto.randomUUID() }]);
     } else {
       setRoles((rs) => rs.map((r) => (r.id === draft.id ? draft : r)));
     }
     setDraft(null);
+    toast.success(isNew ? "Role created" : "Role updated", `${draft.name} has ${draft.permissions.length} permissions.`);
   };
 
   return (
@@ -96,7 +99,11 @@ export function Roles() {
         }
         confirmLabel="Delete role"
         destructive
-        onConfirm={() => toDelete && setRoles((rs) => rs.filter((r) => r.id !== toDelete.id))}
+        onConfirm={() => {
+          if (!toDelete) return;
+          setRoles((rs) => rs.filter((r) => r.id !== toDelete.id));
+          toast.success("Role deleted", `The ${toDelete.name} role has been removed.`);
+        }}
       />
     </div>
   );

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SettingRow } from "@/components/settings/setting-row";
+import { toast } from "@/components/ui/toast";
 import { SESSIONS, type Session } from "@/lib/mock/settings";
 
 const deviceIcon = (device: string) => (device.toLowerCase().includes("iphone") ? Smartphone : Monitor);
@@ -33,7 +34,10 @@ export function Sessions() {
       description: <>Sign out {emphasize(s.device)} in {s.location}? That device will need to log in again.</>,
       confirmLabel: "Revoke session",
       destructive: true,
-      onConfirm: () => setSessions((xs) => xs.filter((x) => x.id !== s.id)),
+      onConfirm: () => {
+        setSessions((xs) => xs.filter((x) => x.id !== s.id));
+        toast.success("Session revoked", `${s.device} in ${s.location} has been signed out.`);
+      },
     });
 
   const askRevokeOthers = () =>
@@ -42,7 +46,10 @@ export function Sessions() {
       description: <>End all {others} other active sessions? Only this device stays signed in.</>,
       confirmLabel: "Sign out others",
       destructive: true,
-      onConfirm: () => setSessions((xs) => xs.filter((s) => s.current)),
+      onConfirm: () => {
+        setSessions((xs) => xs.filter((s) => s.current));
+        toast.success("Signed out everywhere else", "Only this device stays signed in.");
+      },
     });
 
   const askToggle2FA = () =>
@@ -53,13 +60,19 @@ export function Sessions() {
             description: "Your account will be protected by password only. We strongly recommend keeping 2FA on.",
             confirmLabel: "Disable 2FA",
             destructive: true,
-            onConfirm: () => setTwoFA(false),
+            onConfirm: () => {
+              setTwoFA(false);
+              toast.warning("Two-factor disabled", "Your account is now protected by password only.");
+            },
           }
         : {
             title: "Enable two-factor authentication",
             description: "You'll be asked to scan a QR code with your authenticator app and enter a 6-digit code.",
             confirmLabel: "Continue",
-            onConfirm: () => setTwoFA(true),
+            onConfirm: () => {
+              setTwoFA(true);
+              toast.success("Two-factor enabled", "Your account now requires an authenticator code to sign in.");
+            },
           },
     );
 

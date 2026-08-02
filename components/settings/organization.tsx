@@ -8,6 +8,7 @@ import { InputField } from "@/components/ui/input-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ImageUploadDialog } from "@/components/ui/image-upload-dialog";
 import { SettingRow, Avatar } from "@/components/settings/setting-row";
+import { toast } from "@/components/ui/toast";
 import { ORG } from "@/lib/mock/settings";
 
 export function Organization() {
@@ -38,7 +39,9 @@ export function Organization() {
           <InputField label="URL slug" defaultValue={ORG.slug} hint={`obsly.dev/${ORG.slug}`} />
         </div>
         <div className="mt-4 flex justify-end">
-          <Button>Save changes</Button>
+          <Button onClick={() => toast.success("Changes saved", "Your organization settings have been updated.")}>
+            Save changes
+          </Button>
         </div>
       </Card>
 
@@ -68,7 +71,7 @@ export function Organization() {
         confirmLabel="Delete organization"
         destructive
         requireText="delete"
-        onConfirm={() => {}}
+        onConfirm={() => toast.success("Organization deleted", "Acme Inc and all its projects have been removed.")}
       />
     </div>
   );

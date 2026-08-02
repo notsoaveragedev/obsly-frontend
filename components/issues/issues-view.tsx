@@ -22,6 +22,8 @@ import { ISSUES } from "@/lib/mock/issues";
 import { IssueRow, ROW_GRID } from "@/components/issues/issue-row";
 import { ExportDialog } from "@/components/issues/export-dialog";
 import { AssignDialog } from "@/components/issues/assign-dialog";
+import { toast } from "@/components/ui/toast";
+import { MEMBERS } from "@/lib/mock/settings";
 
 type SortCol = "events" | "users";
 type Sort = { col: SortCol; dir: "asc" | "desc" };
@@ -100,7 +102,11 @@ export function IssuesView({ from, to }: { from: string | null; to: string | nul
       title: "Resolve issues",
       description: <>Mark {sel.size} selected {bulkNoun(sel.size)} as resolved?</>,
       confirmLabel: "Resolve",
-      onConfirm: () => setSel(new Set()),
+      onConfirm: () => {
+        const n = sel.size;
+        setSel(new Set());
+        toast.success("Issues resolved", `${n} ${bulkNoun(n)} marked as resolved.`);
+      },
     });
   const askBulkIgnore = () =>
     setConfirm({
@@ -108,7 +114,11 @@ export function IssuesView({ from, to }: { from: string | null; to: string | nul
       description: <>Ignore {sel.size} selected {bulkNoun(sel.size)}? You&apos;ll stop getting alerts for them.</>,
       confirmLabel: "Ignore",
       destructive: true,
-      onConfirm: () => setSel(new Set()),
+      onConfirm: () => {
+        const n = sel.size;
+        setSel(new Set());
+        toast.warning("Issues ignored", `You'll no longer get alerts for ${n} ${bulkNoun(n)}.`);
+      },
     });
 
   const counts = useMemo(() => {
@@ -287,8 +297,12 @@ export function IssuesView({ from, to }: { from: string | null; to: string | nul
         value={assignDraft}
         onChange={setAssignDraft}
         onSave={() => {
+          const n = sel.size;
+          const name = assignDraft ? MEMBERS.find((m) => m.id === assignDraft)?.name : null;
           setAssignOpen(false);
           setSel(new Set());
+          if (name) toast.success("Issues assigned", `${n} ${bulkNoun(n)} assigned to ${name}.`);
+          else toast.info("Assignee cleared", `${n} ${bulkNoun(n)} set to unassigned.`);
         }}
       />
       <ConfirmDialog

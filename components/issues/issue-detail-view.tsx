@@ -19,6 +19,7 @@ import { Breadcrumbs } from "@/components/issues/breadcrumbs";
 import { IssueChat } from "@/components/issues/issue-chat";
 import { ExportDialog } from "@/components/issues/export-dialog";
 import { AssignDialog } from "@/components/issues/assign-dialog";
+import { toast } from "@/components/ui/toast";
 import { ISSUES } from "@/lib/mock/issues";
 import { getIssueDetail, occurrences } from "@/lib/mock/issue-detail";
 import { MEMBERS } from "@/lib/mock/settings";
@@ -69,7 +70,10 @@ export function IssueDetailView({ id }: { id: string }) {
       title: "Resolve issue",
       description: <>Mark <span className="font-medium text-foreground">{issue.id}</span> as resolved? Obsly will reopen it automatically if it happens again.</>,
       confirmLabel: "Resolve",
-      onConfirm: () => setStatus("resolved"),
+      onConfirm: () => {
+        setStatus("resolved");
+        toast.success("Issue resolved", `${issue.id} is marked resolved. It'll reopen automatically if it recurs.`);
+      },
     });
 
   const askIgnore = () =>
@@ -78,7 +82,10 @@ export function IssueDetailView({ id }: { id: string }) {
       description: <>Ignore <span className="font-medium text-foreground">{issue.id}</span>? You&apos;ll stop getting alerts for it, but events keep being counted.</>,
       confirmLabel: "Ignore",
       destructive: true,
-      onConfirm: () => setIgnored(true),
+      onConfirm: () => {
+        setIgnored(true);
+        toast.warning("Issue ignored", `You'll no longer get alerts for ${issue.id}.`);
+      },
     });
 
   return (
@@ -129,7 +136,13 @@ export function IssueDetailView({ id }: { id: string }) {
             <Sparkles size={15} /> Ask AI
           </Button>
           {resolved ? (
-            <Button variant="secondary" onClick={() => setStatus("unresolved")}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setStatus("unresolved");
+                toast.info("Issue reopened", `${issue.id} is back in your unresolved queue.`);
+              }}
+            >
               <RefreshCw size={14} /> Unresolve
             </Button>
           ) : (
@@ -248,6 +261,9 @@ export function IssueDetailView({ id }: { id: string }) {
         onSave={() => {
           setAssignee(assignDraft);
           setAssignOpen(false);
+          const name = assignDraft ? MEMBERS.find((m) => m.id === assignDraft)?.name : null;
+          if (name) toast.success("Issue assigned", `${issue.id} is now assigned to ${name}.`);
+          else toast.info("Assignee cleared", `${issue.id} is now unassigned.`);
         }}
       />
       <ConfirmDialog

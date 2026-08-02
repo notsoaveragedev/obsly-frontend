@@ -54,6 +54,11 @@ function Frame({ frame, defaultOpen }: { frame: StackFrame; defaultOpen: boolean
 }
 
 export function StackTrace() {
+  const [showSystem, setShowSystem] = useState(false);
+  const systemCount = STACK.filter((f) => !f.inApp).length;
+  // hide library/system frames by default so the in-app trace stands out
+  const frames = showSystem ? STACK : STACK.filter((f) => f.inApp);
+
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3">
@@ -61,13 +66,19 @@ export function StackTrace() {
         <Badge tone="outline">most recent call first</Badge>
       </div>
       <div className="border-t border-border">
-        {STACK.map((f, i) => (
+        {frames.map((f, i) => (
           <Frame key={`${f.fn}-${i}`} frame={f} defaultOpen={i === 0} />
         ))}
       </div>
-      <button className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-[0.75rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
-        <ChevronDown size={13} /> Show 14 collapsed system frames
-      </button>
+      {systemCount > 0 && (
+        <button
+          onClick={() => setShowSystem((s) => !s)}
+          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-[0.75rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          <ChevronDown size={13} className={cn("transition-transform", showSystem && "rotate-180")} />
+          {showSystem ? "Hide" : "Show"} {systemCount} collapsed system frame{systemCount === 1 ? "" : "s"}
+        </button>
+      )}
     </Card>
   );
 }

@@ -11,6 +11,7 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { AreaChart } from "@/components/ui/area-chart";
 import { LiveDot } from "@/components/live-dot";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "@/components/ui/toast";
 import { CopyField } from "@/components/setup/copy-field";
 import { Avatar } from "@/components/settings/setting-row";
 import { GitHubMark } from "@/components/brand-marks";
@@ -23,6 +24,15 @@ export function ProjectDetailView({ id }: { id: string }) {
   const router = useRouter();
   const project = getProject(id);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [rotateOpen, setRotateOpen] = useState(false);
+  const [apiKey, setApiKey] = useState(project?.apiKey ?? "");
+
+  // generate a fresh-looking key so rotation visibly replaces the old one
+  const rotateKeys = () => {
+    const hex = Array.from({ length: 24 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+    setApiKey(`obs_live_sk_${hex}`);
+    toast.success("Keys rotated", "The previous API key has been revoked and can no longer send events.");
+  };
 
   const seed = useMemo(() => [...id].reduce((a, c) => a + c.charCodeAt(0), 0), [id]);
   const events = useMemo(() => series(40, 60, 40, seed), [seed]);
@@ -106,7 +116,7 @@ export function ProjectDetailView({ id }: { id: string }) {
             <SectionTitle
               icon={KeyRound}
               action={
-                <Button variant="secondary" size="sm">
+                <Button variant="secondary" size="sm" onClick={() => setRotateOpen(true)}>
                   <RefreshCw size={13} /> Rotate keys
                 </Button>
               }
@@ -119,7 +129,7 @@ export function ProjectDetailView({ id }: { id: string }) {
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <CopyField label="DSN" value={project.dsn} />
-              <CopyField label="API key" value={project.apiKey} secret />
+              <CopyField label="API key" value={apiKey} secret />
             </div>
           </Card>
 
@@ -192,6 +202,21 @@ export function ProjectDetailView({ id }: { id: string }) {
         destructive
         requireText={project.name}
         onConfirm={() => router.push("/projects")}
+      />
+
+      <ConfirmDialog
+        open={rotateOpen}
+        onOpenChange={setRotateOpen}
+        title="Rotate API keys"
+        description={
+          <>
+            Generate a new API key for <span className="font-medium text-foreground">{project.name}</span>? The current
+            key is revoked immediately — any SDK still using it will stop sending events until updated.
+          </>
+        }
+        confirmLabel="Rotate keys"
+        destructive
+        onConfirm={rotateKeys}
       />
     </div>
   );

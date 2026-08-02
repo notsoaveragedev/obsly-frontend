@@ -14,6 +14,7 @@ import { CopyField } from "@/components/setup/copy-field";
 import { GithubAccount } from "@/components/setup/github-account";
 import { GithubConnect } from "@/components/setup/github-connect";
 import { LiveStatus } from "@/components/setup/live-status";
+import { toast } from "@/components/ui/toast";
 import { DSN, API_KEY, INSTALL, INIT_SNIPPETS } from "@/lib/mock/setup";
 
 const PMS = Object.keys(INSTALL).map((k) => ({ value: k, label: k }));
@@ -34,6 +35,11 @@ export function SetupView() {
     if (received) return;
     const t = window.setTimeout(() => setReceived(true), 6500);
     return () => window.clearTimeout(t);
+  }, [received]);
+
+  // celebrate the first event, however it arrived (auto or manual)
+  useEffect(() => {
+    if (received) toast.success("First event received!", "Your test event arrived from localhost:3000.");
   }, [received]);
 
   return (

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { SettingRow } from "@/components/settings/setting-row";
+import { toast } from "@/components/ui/toast";
 
 const ALERTS = [
   { key: "errors", label: "New error issues", hint: "A brand-new issue is seen in production" },
@@ -17,7 +18,11 @@ export function Notifications() {
     anomalies: true,
     resolved: true,
   });
-  const toggle = (key: string) => (checked: boolean) => setOn((o) => ({ ...o, [key]: checked }));
+  const toggle = (key: string) => (checked: boolean) => {
+    setOn((o) => ({ ...o, [key]: checked }));
+    const label = ALERTS.find((a) => a.key === key)?.label ?? "Notification";
+    toast.success("Preferences updated", `${label} alerts turned ${checked ? "on" : "off"}.`);
+  };
 
   return (
     <div className="space-y-4">

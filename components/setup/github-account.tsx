@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { GitHubMark } from "@/components/brand-marks";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 type AccountState = "idle" | "connecting" | "connected";
@@ -18,7 +19,15 @@ export function GithubAccount() {
 
   const connect = () => {
     setState("connecting");
-    window.setTimeout(() => setState("connected"), 1300);
+    window.setTimeout(() => {
+      setState("connected");
+      toast.success("GitHub connected", "Obsly can now link stack traces to your source.");
+    }, 1300);
+  };
+
+  const disconnect = () => {
+    setState("idle");
+    toast.info("GitHub disconnected", "Stack traces will no longer link to source until you reconnect.");
   };
 
   return (
@@ -55,7 +64,7 @@ export function GithubAccount() {
           <span className="hidden items-center gap-1.5 text-[0.71875rem] text-ok sm:flex">
             <Check size={13} /> Access granted
           </span>
-          <Button variant="secondary" size="sm" onClick={() => setState("idle")}>
+          <Button variant="secondary" size="sm" onClick={disconnect}>
             Disconnect
           </Button>
         </div>

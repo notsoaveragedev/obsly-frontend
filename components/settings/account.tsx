@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ImageUploadDialog } from "@/components/ui/image-upload-dialog";
 import { SettingRow, Avatar } from "@/components/settings/setting-row";
+import { toast } from "@/components/ui/toast";
 
 export function Account() {
   const [avatar, setAvatar] = useState<string | undefined>(undefined);
@@ -64,7 +65,10 @@ export function Account() {
         title="Change avatar"
         description="Upload a photo for your profile."
         shape="circle"
-        onSave={setAvatar}
+        onSave={(img) => {
+          setAvatar(img);
+          toast.success("Avatar updated", "Your new profile photo has been saved.");
+        }}
       />
 
       <ConfirmDialog
@@ -75,7 +79,7 @@ export function Account() {
         confirmLabel="Delete account"
         destructive
         requireText="delete"
-        onConfirm={() => {}}
+        onConfirm={() => toast.success("Account deleted", "Your account and personal data have been removed.")}
       />
     </div>
   );
