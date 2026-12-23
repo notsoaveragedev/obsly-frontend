@@ -1,9 +1,8 @@
-// mock issue feed — shared by the overview and (later) the issues list
+// the sample issues every page reads from
 import { series } from "@/lib/series";
 
 export type IssueLevel = "error" | "warning";
-export type IssueStatus = "unresolved" | "resolved";
-export type IssueOrigin = "frontend" | "backend";
+export type IssueStatus = "unresolved" | "resolved" | "ignored";
 
 export type Issue = {
   id: string;
@@ -13,16 +12,16 @@ export type Issue = {
   type: string;
   level: IssueLevel;
   status: IssueStatus;
-  origin: IssueOrigin;
+  // how it was closed, such as "Ignored for a week"
+  statusNote?: string;
   handled: boolean;
-  assignee: "mara" | "dev" | null;
+  assignee: string | null;
   events: number;
   users: number;
   env: string;
   release: string;
   firstSeen: string;
   lastSeen: string;
-  trend: number;
   spark: number[];
   // set when it was resolved, stayed quiet for a while and then came back
   quiet?: { fromHoursAgo: number; toHoursAgo: number };
@@ -37,7 +36,6 @@ export const ISSUES: Issue[] = [
     type: "TypeError",
     level: "error",
     status: "unresolved",
-    origin: "frontend",
     handled: false,
     assignee: null,
     events: 1248,
@@ -46,7 +44,6 @@ export const ISSUES: Issue[] = [
     release: "2.14.0",
     firstSeen: "4h ago",
     lastSeen: "12s ago",
-    trend: 212,
     spark: series(28, 30, 60, 11),
   },
   {
@@ -57,7 +54,6 @@ export const ISSUES: Issue[] = [
     type: "PaymentDeclinedError",
     level: "error",
     status: "unresolved",
-    origin: "backend",
     handled: true,
     assignee: "mara",
     events: 643,
@@ -66,7 +62,6 @@ export const ISSUES: Issue[] = [
     release: "2.14.0",
     firstSeen: "1d ago",
     lastSeen: "1m ago",
-    trend: 18,
     spark: series(28, 22, 26, 3),
   },
   {
@@ -77,7 +72,6 @@ export const ISSUES: Issue[] = [
     type: "TimeoutError",
     level: "error",
     status: "unresolved",
-    origin: "backend",
     handled: false,
     assignee: null,
     events: 318,
@@ -86,7 +80,6 @@ export const ISSUES: Issue[] = [
     release: "2.14.0",
     firstSeen: "3d ago",
     lastSeen: "6m ago",
-    trend: -7,
     spark: series(28, 14, 30, 21),
     quiet: { fromHoursAgo: 40, toHoursAgo: 4 },
   },
@@ -98,7 +91,6 @@ export const ISSUES: Issue[] = [
     type: "Warning",
     level: "warning",
     status: "unresolved",
-    origin: "frontend",
     handled: true,
     assignee: null,
     events: 209,
@@ -107,7 +99,6 @@ export const ISSUES: Issue[] = [
     release: "2.15.0-rc1",
     firstSeen: "2d ago",
     lastSeen: "22m ago",
-    trend: 3,
     spark: series(28, 9, 12, 9),
   },
   {
@@ -118,7 +109,6 @@ export const ISSUES: Issue[] = [
     type: "NetworkError",
     level: "warning",
     status: "unresolved",
-    origin: "frontend",
     handled: true,
     assignee: "dev",
     events: 174,
@@ -127,7 +117,6 @@ export const ISSUES: Issue[] = [
     release: "2.14.0",
     firstSeen: "5d ago",
     lastSeen: "34m ago",
-    trend: 1,
     spark: series(28, 7, 10, 33),
   },
   {
@@ -138,7 +127,7 @@ export const ISSUES: Issue[] = [
     type: "RangeError",
     level: "error",
     status: "resolved",
-    origin: "backend",
+    statusNote: "Resolved 2 days ago",
     handled: false,
     assignee: "mara",
     events: 88,
@@ -147,7 +136,6 @@ export const ISSUES: Issue[] = [
     release: "2.13.4",
     firstSeen: "8d ago",
     lastSeen: "2d ago",
-    trend: -94,
     spark: series(28, 5, 8, 5),
   },
 ];

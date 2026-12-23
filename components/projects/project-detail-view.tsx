@@ -13,7 +13,7 @@ import { LiveDot } from "@/components/live-dot";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 import { CopyField } from "@/components/setup/copy-field";
-import { Avatar } from "@/components/settings/setting-row";
+import { Avatar } from "@/components/ui/avatar";
 import { GitHubMark } from "@/components/brand-marks";
 import { PLATFORM_ICONS, FALLBACK_ICON } from "@/components/projects/platform-icon";
 import { getProject } from "@/lib/mock/projects";

@@ -6,6 +6,6 @@ export const NOTIFICATIONS: Notification[] = [
   { id: "n2", title: "Checkout slowed down", body: "For a few minutes after 14:05, p95 peaked at 2.3 s.", time: "4h", unread: true, href: "/metrics" },
   { id: "n3", title: "TimeoutError is back", body: "OBS-4790 was resolved. It started again after 2.14.0.", time: "4h", unread: true, href: "/issues/OBS-4790" },
   { id: "n4", title: "Release 2.14.0 is live", body: "It is running in production.", time: "4h", unread: false, href: "/metrics" },
-  { id: "n5", title: "Dev Patel mentioned you", body: "“Can you look at the declined cards?” on OBS-4815", time: "9h", unread: false, href: "/issues/OBS-4815" },
+  { id: "n5", title: "Dev Patel mentioned you", body: "“Can you look at the declined cards, Mara?” on OBS-4815", time: "9h", unread: false, href: "/issues/OBS-4815" },
   { id: "n6", title: "OBS-4711 was resolved", body: "The RangeError has not come back since the 2.13.4 fix.", time: "2d", unread: false, href: "/issues/OBS-4711" },
 ];

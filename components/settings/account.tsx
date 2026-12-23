@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ImageUploadDialog } from "@/components/ui/image-upload-dialog";
-import { SettingRow, Avatar } from "@/components/settings/setting-row";
+import { SettingRow } from "@/components/settings/setting-row";
+import { Avatar } from "@/components/ui/avatar";
 import { toast } from "@/components/ui/toast";
 
 export function Account() {

@@ -41,7 +41,7 @@ export type Member = {
 
 export const MEMBERS: Member[] = [
   { id: "mara", name: "Mara Reyes", email: "mara@acme.io", role: "Owner", initials: "MR", tone: "bg-primary/15 text-primary", lastActive: "now", projects: ["web-storefront", "checkout-api", "mobile-ios", "edge-workers"] },
-  { id: "dev", name: "Dev Patel", email: "dev@acme.io", role: "Admin", initials: "DV", tone: "bg-warn/15 text-warn", lastActive: "12m ago", projects: ["web-storefront", "checkout-api", "mobile-ios", "edge-workers"] },
+  { id: "dev", name: "Dev Patel", email: "dev@acme.io", role: "Admin", initials: "DP", tone: "bg-warn/15 text-warn", lastActive: "12m ago", projects: ["web-storefront", "checkout-api", "mobile-ios", "edge-workers"] },
   { id: "sara", name: "Sara Lin", email: "sara@acme.io", role: "Member", initials: "SL", tone: "bg-ok/15 text-ok", lastActive: "2h ago", projects: ["web-storefront", "checkout-api"] },
   { id: "tom", name: "Tom Okafor", email: "tom@acme.io", role: "Member", initials: "TO", tone: "bg-danger/15 text-danger", lastActive: "1d ago", projects: ["web-storefront"] },
   { id: "nina", name: "Nina Costa", email: "nina@acme.io", role: "Viewer", initials: "NC", tone: "bg-primary/15 text-primary", lastActive: "3d ago", projects: ["mobile-ios"] },

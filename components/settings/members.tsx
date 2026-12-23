@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Avatar } from "@/components/settings/setting-row";
+import { Avatar } from "@/components/ui/avatar";
 import { ChangeRoleDialog } from "@/components/settings/change-role-dialog";
 import { AssignProjectsDialog } from "@/components/settings/assign-projects-dialog";
 import { InviteMemberDialog } from "@/components/settings/invite-member-dialog";

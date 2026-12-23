@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-const TONE = { error: "bg-(--vermilion)", warning: "bg-(--warning)", ok: "bg-(--resolved)" };
+const TONE = { error: "bg-(--vermilion)", warning: "bg-(--warning)", ok: "bg-(--resolved)", off: "bg-foreground/30" };
 
 type StatusDotProps = { tone: keyof typeof TONE; label: string; className?: string };
 

@@ -3,7 +3,7 @@ import { formatCount, formatPercent } from "@/lib/overview/format";
 
 function getStats({ crashFree, errorRate, events, users, open, lead, fresh, returned }: Overview) {
   const fromLead = (value: number) => `${formatCount(value)} from ${lead?.issue.id}`;
-  const withoutLead = events ? "all from resolved issues" : "none in this period";
+  const withoutLead = events ? "all from closed issues" : "none in this period";
 
   return [
     { label: "Crash-free sessions", value: formatPercent(crashFree, 1), note: "ended without a crash" },

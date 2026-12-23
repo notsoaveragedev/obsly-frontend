@@ -1,10 +1,10 @@
+import { connection } from "next/server";
 import { IssuesView } from "@/components/issues/issues-view";
 
 export const metadata = { title: "Issues" };
 
-export default async function IssuesPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; date?: string }> }) {
-  const sp = await searchParams;
-  const from = sp.from ?? sp.date ?? null;
-  const to = sp.to ?? sp.date ?? null;
-  return <IssuesView from={from} to={to} />;
+export default async function IssuesPage() {
+  // the list depends on the filters in the address, so it is drawn for each request
+  await connection();
+  return <IssuesView />;
 }

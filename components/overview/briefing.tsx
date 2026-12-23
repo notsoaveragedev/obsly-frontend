@@ -5,10 +5,10 @@ import type { Issue } from "@/lib/mock/issues";
 import type { IssueActivity, Overview } from "@/lib/overview/summary";
 import type { Range } from "@/lib/overview/timeline";
 
-type NoteProps = { label: string; items: IssueActivity[]; empty: string; describe: (activity: IssueActivity) => string };
+type NoteProps = { label: string; items: IssueActivity[]; empty: string; href?: string; describe: (activity: IssueActivity) => string };
 
 // one line of the summary: what is new, what came back, what stopped
-function Note({ label, items, empty, describe }: NoteProps) {
+function Note({ label, items, empty, href = "/issues", describe }: NoteProps) {
   const [first] = items;
 
   return (
@@ -16,7 +16,7 @@ function Note({ label, items, empty, describe }: NoteProps) {
       <p className="flex justify-between text-sm text-muted-foreground">
         {label}
         {items.length > 1 && (
-          <Link href="/issues" className="ring-focus rounded-sm font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={href} className="ring-focus rounded-sm font-medium text-primary underline-offset-4 hover:underline">
             All {items.length}
           </Link>
         )}
@@ -78,7 +78,7 @@ export function Briefing({ overview, range }: BriefingProps) {
           empty="No resolved issue returned"
           describe={({ issue }) => `Started again after ${issue.release}`}
         />
-        <Note label="Resolved and quiet" items={overview.resolved} empty="Nothing to report" describe={({ issue }) => `Last seen ${issue.lastSeen}`} />
+        <Note label="Resolved" href="/issues?q=is:resolved" items={overview.resolved} empty="Nothing to report" describe={({ issue }) => `Last seen ${issue.lastSeen}`} />
       </ul>
     </section>
   );

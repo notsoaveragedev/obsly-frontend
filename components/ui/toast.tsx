@@ -10,7 +10,24 @@ export const toastManager = ToastPrimitive.createToastManager();
 type Tone = "success" | "error" | "warning" | "info";
 
 // tiny helper API: toast.success("Saved"), toast.error(...), toast.warning(...), toast.info(...)
-const fire = (type: Tone) => (title: string, description?: string) => toastManager.add({ title, description, type });
+type Action = { label: string; onClick: () => void };
+
+const fire = (type: Tone) => (title: string, description?: string, action?: Action) => {
+  const id = toastManager.add({
+    title,
+    description,
+    type,
+    actionProps: action && {
+      children: action.label,
+      onClick: () => {
+        action.onClick();
+        toastManager.close(id);
+      },
+    },
+  });
+  return id;
+};
+
 export const toast = {
   success: fire("success"),
   error: fire("error"),
@@ -35,7 +52,7 @@ function ToastList() {
         key={t.id}
         toast={t}
         className={cn(
-          "absolute inset-x-0 bottom-0 flex items-start gap-3 overflow-hidden rounded-xl border border-border bg-popover p-3.5 pr-9 text-popover-foreground shadow-xl",
+          "absolute inset-x-0 bottom-0 z-[calc(10-var(--toast-index))] flex items-start gap-3 overflow-hidden rounded-xl border border-border bg-popover p-3.5 pr-9 text-popover-foreground shadow-xl",
           "select-none transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-index)*-0.75rem))_scale(calc(1-(var(--toast-index)*0.05)))]",
           "transition-all duration-[.35s] data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--toast-offset-y))]",
           "data-starting-style:opacity-0 data-starting-style:transform-[translateY(150%)] data-ending-style:opacity-0",
@@ -46,8 +63,9 @@ function ToastList() {
           <Icon size={14} />
         </span>
         <div className="min-w-0 flex-1">
-          <ToastPrimitive.Title className="text-[0.8125rem] font-semibold" />
-          <ToastPrimitive.Description className="mt-0.5 text-[0.75rem] leading-snug text-muted-foreground" />
+          <ToastPrimitive.Title className="text-sm font-semibold" />
+          <ToastPrimitive.Description className="mt-0.5 text-sm leading-snug text-muted-foreground" />
+          <ToastPrimitive.Action className="ring-focus mt-1 -mb-1 -ml-1 rounded-md px-1 py-1 text-sm font-medium text-primary underline-offset-4 empty:hidden hover:underline" />
         </div>
         <ToastPrimitive.Close
           aria-label="Dismiss"
@@ -65,7 +83,7 @@ export function Toaster() {
   return (
     <ToastPrimitive.Provider toastManager={toastManager}>
       <ToastPrimitive.Portal>
-        <ToastPrimitive.Viewport className="fixed bottom-4 right-4 z-100 mx-auto flex w-88 max-w-[calc(100vw-2rem)]">
+        <ToastPrimitive.Viewport className="fixed right-4 bottom-4 z-100 max-sm:bottom-24 mx-auto flex w-88 max-w-[calc(100vw-2rem)]">
           <ToastList />
         </ToastPrimitive.Viewport>
       </ToastPrimitive.Portal>

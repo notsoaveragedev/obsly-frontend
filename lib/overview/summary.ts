@@ -1,4 +1,4 @@
-import { ISSUES, type Issue } from "@/lib/mock/issues";
+import type { Issue } from "@/lib/mock/issues";
 import { RELEASES, TRAFFIC, type Traffic } from "@/lib/mock/overview";
 import { hoursAgo, rangeHours, sum, timeline, type Range, type Window } from "./timeline";
 
@@ -56,7 +56,7 @@ function countUsers([first, ...others]: IssueActivity[]) {
 }
 
 // every number on the overview comes from here, so they always agree with each other
-export function getOverview({ range, environment, release }: Filters) {
+export function getOverview(issues: Issue[], { range, environment, release }: Filters) {
   const picked = RELEASES.find(({ name }) => name === release);
   const window = picked ?? { fromHoursAgo: Infinity, toHoursAgo: 0 };
   const isIncluded = (env: string) => matches(environment, env) && (!picked || picked.environment === env);
@@ -64,7 +64,7 @@ export function getOverview({ range, environment, release }: Filters) {
   // a release only had traffic while it was running
   const hours = Math.min(rangeHours(range), window.fromHoursAgo) - window.toHoursAgo;
   const traffic = TRAFFIC.filter((row) => isIncluded(row.environment));
-  const activity = ISSUES.filter((issue) => isIncluded(issue.env))
+  const activity = issues.filter((issue) => isIncluded(issue.env))
     .map((issue) => toActivity(issue, range, window))
     .sort((a, b) => b.events - a.events);
 
@@ -74,7 +74,8 @@ export function getOverview({ range, environment, release }: Filters) {
 
   return {
     open,
-    lead: open.at(0),
+    // a real error matters more than a warning with more events
+    lead: open.find(({ issue }) => issue.level === "error") ?? open.at(0),
     fresh: open.filter(({ issue }) => hoursAgo(issue.firstSeen) < rangeHours(range)),
     returned: open.filter(({ issue }) => issue.quiet && issue.quiet.toHoursAgo > window.toHoursAgo),
     resolved: activity.filter(({ issue }) => issue.status === "resolved"),

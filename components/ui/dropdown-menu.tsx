@@ -58,7 +58,7 @@ function DropdownMenuItem({
 // single-select row: shows a check when selected
 function DropdownMenuCheck({ checked, className, children, ...props }: React.ComponentProps<typeof MenuPrimitive.Item> & { checked?: boolean }) {
   return (
-    <DropdownMenuItem className={cn("justify-between", className)} {...props}>
+    <DropdownMenuItem role="menuitemradio" aria-checked={checked ?? false} className={cn("justify-between", className)} {...props}>
       <span className="flex items-center gap-2">{children}</span>
       <Check size={14} className={cn("text-primary", checked ? "opacity-100" : "opacity-0")} />
     </DropdownMenuItem>

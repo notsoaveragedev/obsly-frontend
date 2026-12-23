@@ -1,131 +1,89 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowUp, ArrowDown, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { AssignMenu } from "@/components/issues/assign-menu";
+import { messageOf, statusLabel, statusTone } from "@/components/issues/status";
+import { useIssueActions } from "@/components/issues/use-issue-actions";
 import { Sparkline } from "@/components/sparkline";
-import { LiveDot } from "@/components/live-dot";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { Avatar } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { StatusDot } from "@/components/ui/status-dot";
 import type { Issue } from "@/lib/mock/issues";
+import { MEMBERS } from "@/lib/mock/settings";
+import { formatCount } from "@/lib/overview/format";
+import { inGroups, RANGES, timeline } from "@/lib/overview/timeline";
+import { cn } from "@/lib/utils";
 
-export const ROW_GRID = "grid grid-cols-[1.375rem_1fr_5.5rem_4.625rem_5.75rem_5.25rem_6rem] items-center gap-3";
+const WEEK = RANGES[2];
+const ALWAYS = { fromHoursAgo: Infinity, toHoursAgo: 0 };
 
-const ASSIGNEES = {
-  mara: { initials: "MR", name: "Mara Reyes", tone: "bg-primary/15 text-primary" },
-  dev: { initials: "DV", name: "Dev Patel", tone: "bg-warn/15 text-warn" },
-};
+// shared with the header row, so the columns line up
+export const COLUMNS = "md:grid-cols-[minmax(0,1fr)_4.5rem_4rem_5rem] xl:grid-cols-[minmax(0,1fr)_7rem_4.5rem_4rem_5rem]";
 
-type IssueRowProps = {
-  issue: Issue;
-  selected: boolean;
-  onToggle: () => void;
-};
-
-export function IssueRow({ issue, selected, onToggle }: IssueRowProps) {
-  const asg = issue.assignee ? ASSIGNEES[issue.assignee] : null;
-  const up = issue.trend > 0;
+function Assignee({ issue }: { issue: Issue }) {
+  const { assign } = useIssueActions();
+  const member = MEMBERS.find(({ id }) => id === issue.assignee);
 
   return (
-    <div
-      className={cn(
-        ROW_GRID,
-        "border-b border-border px-3 py-3 transition-colors last:border-0 hover:bg-accent/60",
-        selected && "bg-primary/6",
-      )}
-    >
-      {/* select */}
-      <label className="flex items-center justify-center">
-        <input
-          type="checkbox"
-          checked={selected}
-          onChange={onToggle}
-          className="h-3.5 w-3.5 cursor-pointer rounded border-border bg-card accent-primary"
-        />
-      </label>
+    <AssignMenu
+      assignee={issue.assignee}
+      onAssign={(next) => assign([issue.id], next)}
+      trigger={
+        <button
+          aria-label={member ? `Assigned to ${member.name}, change` : `Assign ${issue.id}`}
+          title={member?.name ?? "Assign"}
+          className="ring-focus flex size-10 shrink-0 items-center justify-center rounded-full"
+        >
+          <Avatar initials={member?.initials ?? ""} size={28} tone={member ? undefined : "border border-dashed border-foreground/40"} />
+        </button>
+      }
+    />
+  );
+}
 
-      {/* identity */}
-      <Link href={`/issues/${issue.id}`} className="group/row flex min-w-0 items-start gap-3">
-        <span className={cn("mt-1 h-9 w-1 shrink-0 rounded-full", issue.level === "error" ? "bg-danger" : "bg-warn")} />
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="shrink-0 font-mono text-[0.78125rem] font-semibold text-foreground group-hover/row:underline">{issue.type}</span>
-            <Badge tone="outline" className="shrink-0 font-mono">
-              {issue.id}
-            </Badge>
-            {!issue.handled && (
-              <Badge tone="error" className="shrink-0">
-                unhandled
-              </Badge>
-            )}
-            <Badge tone={issue.origin === "backend" ? "warn" : "brand"} className="shrink-0">
-              {issue.origin}
-            </Badge>
-          </div>
-          <div className="mt-0.5 truncate text-[0.75rem] text-muted-foreground">{issue.title}</div>
-          <div className="mt-0.5 flex items-center gap-2 font-mono text-[0.65625rem] text-muted-foreground/70">
-            <span className="truncate">{issue.culprit}</span>
-            <span className="shrink-0 rounded bg-muted px-1.5 py-px">{issue.env}</span>
-            <span className="shrink-0 rounded bg-muted px-1.5 py-px">{issue.release}</span>
-          </div>
-        </div>
+type IssueRowProps = { issue: Issue; isSelected: boolean; onSelect: () => void };
+
+export function IssueRow({ issue, isSelected, onSelect }: IssueRowProps) {
+  const isClosed = issue.status !== "unresolved";
+
+  return (
+    <li className={cn("flex items-center border-t border-border last:border-b", isSelected && "bg-(--cobalt-50)")}>
+      <Checkbox label={`Select ${issue.id}`} checked={isSelected} onChange={onSelect} />
+      <Link
+        href={`/issues/${issue.id}`}
+        className={cn("ring-focus group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] items-center gap-x-6 rounded-lg py-3.5 pl-1", COLUMNS)}
+      >
+        <span className="min-w-0">
+          <span className="flex items-center gap-2.5">
+            <StatusDot tone={statusTone(issue)} label={isClosed ? statusLabel(issue) : issue.level} />
+            <span className="truncate font-medium underline-offset-4 group-hover:underline">{issue.type}</span>
+            <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">{issue.id}</span>
+          </span>
+          <span className="mt-1 block truncate pl-4.5 text-sm">{messageOf(issue)}</span>
+          <span className="mt-1 block truncate pl-4.5 text-xs text-muted-foreground">
+            {isClosed && `${statusLabel(issue)}, `}
+            {issue.project}, <span className="font-mono">{issue.culprit}</span>
+          </span>
+          <span className="mt-1.5 block pl-4.5 text-xs text-muted-foreground md:hidden">
+            {formatCount(issue.events)} events, {formatCount(issue.users)} users, {issue.lastSeen}
+          </span>
+        </span>
+        <span aria-hidden className="max-xl:hidden">
+          <Sparkline data={inGroups(timeline(issue, WEEK, ALWAYS).values, 3)} w={112} h={30} fill={false} />
+        </span>
+        <span className="text-right font-medium tabular-nums max-md:hidden">
+          {formatCount(issue.events)}
+          <span className="sr-only"> events</span>
+        </span>
+        <span className="text-right text-muted-foreground tabular-nums max-md:hidden">
+          {formatCount(issue.users)}
+          <span className="sr-only"> users</span>
+        </span>
+        <span className="text-right text-sm text-muted-foreground max-md:hidden">{issue.lastSeen}</span>
       </Link>
-
-      {/* trend */}
-      <div className="flex items-center justify-center">
-        <Sparkline data={issue.spark} tone={issue.level === "error" ? "danger" : "warn"} w={78} h={30} fill={false} />
+      <div className="ml-1 shrink-0 md:ml-4">
+        <Assignee issue={issue} />
       </div>
-
-      {/* events */}
-      <div className="text-right">
-        <div className="font-mono text-[0.8125rem] font-semibold">{issue.events.toLocaleString()}</div>
-        <div className={cn("flex items-center justify-end gap-0.5 text-[0.65625rem] font-medium", up ? "text-danger" : "text-ok")}>
-          {up ? <ArrowUp size={9} /> : <ArrowDown size={9} />}
-          {Math.abs(issue.trend)}%
-        </div>
-      </div>
-
-      {/* users */}
-      <div className="text-right">
-        <div className="font-mono text-[0.8125rem] font-semibold">{issue.users.toLocaleString()}</div>
-        <div className="text-[0.65625rem] text-muted-foreground">users</div>
-      </div>
-
-      {/* last seen */}
-      <div className="text-right">
-        <div className="flex items-center justify-end gap-1.5 font-mono text-[0.75rem] text-foreground/80">
-          {issue.status !== "resolved" && <LiveDot tone={issue.level === "error" ? "danger" : "warn"} size={6} />}
-          {issue.lastSeen}
-        </div>
-        <div className="text-[0.65625rem] text-muted-foreground">last seen</div>
-      </div>
-
-      {/* assignee + status */}
-      <div className="flex items-center justify-end gap-2">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              asg ? (
-                <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-[0.625rem] font-semibold", asg.tone)}>
-                  {asg.initials}
-                </span>
-              ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-border text-muted-foreground/50">
-                  <User size={11} />
-                </span>
-              )
-            }
-          />
-          <TooltipContent>{asg ? `Assigned to ${asg.name}` : "Unassigned"}</TooltipContent>
-        </Tooltip>
-        {issue.status === "resolved" ? (
-          <Badge tone="ok" dot>
-            resolved
-          </Badge>
-        ) : (
-          <Badge tone="outline" dot>
-            open
-          </Badge>
-        )}
-      </div>
-    </div>
+    </li>
   );
 }

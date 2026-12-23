@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bug, CornerDownLeft, MessageCircleQuestion, Search, type LucideIcon } from "lucide-react";
+import { useIssues } from "@/components/issues/issues-provider";
 import { CommandAnswer, type AnswerState } from "@/components/layout/command-answer";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { Kbd } from "@/components/ui/kbd";
 import { ANSWERS } from "@/lib/mock/assistant";
-import { ISSUES } from "@/lib/mock/issues";
 import { cn } from "@/lib/utils";
 
 type Option = { group: string; label: string; detail?: string; icon: LucideIcon; run: () => void };
@@ -16,6 +16,7 @@ const THINKING_MS = 700;
 
 export function CommandPanel({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  const { issues } = useIssues();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState<AnswerState>({ phase: "idle" });
@@ -67,7 +68,7 @@ export function CommandPanel({ onClose }: { onClose: () => void }) {
       icon,
       run: () => go(href),
     })),
-    ...ISSUES.filter(({ id, title }) => query && matches(`${id} ${title}`)).map(({ id, type }) => ({
+    ...issues.filter(({ id, title }) => query && matches(`${id} ${title}`)).map(({ id, type }) => ({
       group: "Issues",
       label: type,
       detail: id,

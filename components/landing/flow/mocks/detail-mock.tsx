@@ -1,8 +1,10 @@
-import { BREADCRUMBS, STACK } from "@/lib/mock/issue-detail";
+import { OBS_4821 } from "@/lib/mock/issue-details/obs-4821";
 import { cn } from "@/lib/utils";
 import { AppShell } from "../ui/app-shell";
 import { Panel } from "../ui/panel";
 import { Tag } from "../ui/tag";
+
+const { stack: STACK, breadcrumbs: BREADCRUMBS } = OBS_4821;
 
 const FACTS = [
   { label: "Events", value: "1,248" },

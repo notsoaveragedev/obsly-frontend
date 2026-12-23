@@ -9,12 +9,14 @@ import { ProjectHealth } from "@/components/overview/project-health";
 import { StatBand } from "@/components/overview/stat-band";
 import { Suggestions } from "@/components/overview/suggestions";
 import { TopIssues } from "@/components/overview/top-issues";
+import { useIssues } from "@/components/issues/issues-provider";
 import { ALL, getOverview, type Filters } from "@/lib/overview/summary";
 import { RANGES } from "@/lib/overview/timeline";
 
 export function OverviewView() {
+  const { issues } = useIssues();
   const [filters, setFilters] = useState<Filters>({ range: RANGES[0], environment: ALL, release: ALL });
-  const overview = useMemo(() => getOverview(filters), [filters]);
+  const overview = useMemo(() => getOverview(issues, filters), [issues, filters]);
 
   return (
     <div className="mx-auto max-w-300">

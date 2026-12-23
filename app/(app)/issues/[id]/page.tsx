@@ -1,16 +1,19 @@
-import { IssueDetailView } from "@/components/issues/issue-detail-view";
+import { notFound } from "next/navigation";
+import { IssueDetailView } from "@/components/issues/detail/issue-detail-view";
 import { ISSUES } from "@/lib/mock/issues";
 
+type Params = Promise<{ id: string }>;
+
 export function generateStaticParams() {
-  return ISSUES.map((i) => ({ id: i.id }));
+  return ISSUES.map(({ id }) => ({ id }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return { title: id };
+export async function generateMetadata({ params }: { params: Params }) {
+  return { title: (await params).id };
 }
 
-export default async function IssueDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function IssueDetailPage({ params }: { params: Params }) {
   const { id } = await params;
+  if (!ISSUES.some((issue) => issue.id === id)) notFound();
   return <IssueDetailView id={id} />;
 }

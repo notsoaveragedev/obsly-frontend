@@ -33,6 +33,14 @@ export const BRIEFS: Record<string, Brief> = {
     title: "Card payments are being declined",
     body: "The bank turns the card down and checkout-api reports it as an error. It began yesterday, before 2.14.0 went out.",
   },
+  "OBS-4790": {
+    title: "Order pages time out",
+    body: "This was resolved, then came back after 2.14.0. The database runs out of free connections, so order pages give up after 30 seconds.",
+  },
+  "OBS-4760": {
+    title: "Page views are not being counted",
+    body: "Browsers block the tracking request, usually because of an ad blocker. Shopping still works.",
+  },
   "OBS-4772": {
     title: "Staging has one warning worth fixing",
     body: "A table row sits inside a div in Table.tsx. Nothing crashes, but fix it before 2.15.0 ships.",
@@ -53,9 +61,9 @@ export const SUGGESTIONS = [
     href: "/metrics",
   },
   {
-    title: "One customer hit four different issues",
-    body: "All of them come from the same browser session, so it is more likely bad local data than a bug.",
-    action: "Open OBS-4815",
+    title: "Most of OBS-4815 is not a bug",
+    body: "Checkout reports ordinary declined cards as crashes. Returning them as a result would quiet the noise.",
+    action: "See the suggested fix",
     href: "/issues/OBS-4815",
   },
   {
