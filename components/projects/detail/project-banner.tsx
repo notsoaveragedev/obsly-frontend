@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BannerScrim } from "@/components/banner-scrim";
 import { PaintedPanel } from "@/components/painted-panel";
 import { BRIEFS } from "@/lib/mock/overview";
 import type { Project } from "@/lib/mock/projects";
@@ -8,6 +9,7 @@ import { describeProject, type ProjectState } from "@/lib/projects/health";
 type ProjectBannerProps = { project: Project; overview: Overview; state: ProjectState };
 
 function sentenceFor({ project, overview: { lead }, state }: ProjectBannerProps) {
+  if (project.hasTested) return "The test error from Setup arrived. The app has not sent anything yet.";
   if (state === "waiting") return `Added ${project.createdAt}. It has not sent anything yet.`;
   if (!lead) return "Nothing is open here.";
   return `${BRIEFS[lead.issue.id]?.title ?? lead.issue.type}.`;
@@ -22,10 +24,7 @@ export function ProjectBanner(props: ProjectBannerProps) {
   return (
     <header className="brand relative flex min-h-72 items-end overflow-hidden rounded-3xl bg-(--cobalt-deep)!">
       <PaintedPanel art={project.cover} width={1200} height={400} className="absolute inset-0" />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-linear-to-t from-(--cobalt-deep) via-(--cobalt-deep)/85 via-60% to-(--cobalt-deep)/20 md:bg-linear-to-r md:via-(--cobalt-deep)/88 md:via-40% md:to-transparent md:to-80%"
-      />
+      <BannerScrim />
       <div className="relative p-5 text-white sm:p-7">
         <p className="text-sm text-white/90">{describeProject(project)}</p>
         <h1 className="mt-1 text-3xl leading-tight font-semibold tracking-tight break-words sm:text-[2.5rem]">{project.name}</h1>

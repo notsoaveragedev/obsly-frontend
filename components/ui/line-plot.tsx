@@ -35,7 +35,7 @@ export function LinePlot({ values, before, min, max, band, format, children, ...
   });
 
   return (
-    <PlotFrame {...frame} scale={[max, (max + min) / 2, min].map(format)} valueText={(i) => format(values[i])} tooltip={children}>
+    <PlotFrame {...frame} scale={[max, (max + min) / 2, min].map(format)} valueText={(i) => `${format(values[i])}, before ${format(before[i])}`} tooltip={children}>
       {(active) => (
         <div aria-hidden>
           {band && (
@@ -46,7 +46,7 @@ export function LinePlot({ values, before, min, max, band, format, children, ...
           )}
           <div className="absolute inset-y-0" style={{ left: inset, right: inset }}>
             <svg viewBox={`0 0 ${last} 100`} preserveAspectRatio="none" fill="none" className="size-full overflow-visible">
-              <path d={linePath(before, box)} stroke="var(--chart-rest)" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+              <path d={linePath(before, box)} className="stroke-muted-foreground" strokeWidth="1.5" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
               <path d={linePath(values, box)} stroke="var(--chart-lead)" strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             </svg>
           </div>

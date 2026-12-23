@@ -15,13 +15,10 @@ function MarkLine({ label, hoursAgo, hours }: Mark & { hours: number }) {
   );
 }
 
-// sits beside the bucket, on whichever side has more room
+// sits beside the bucket, on whichever side has more room, and never leaves the chart; 11rem is its own width
 function tooltipPosition(index: number, buckets: number) {
-  const isLeftHalf = index < buckets / 2;
-  const gap = "0.5rem";
-  return isLeftHalf
-    ? { left: `calc(${((index + 1) / buckets) * 100}% + ${gap})` }
-    : { right: `calc(${(1 - index / buckets) * 100}% + ${gap})` };
+  const beside = (percent: number) => `clamp(0px, ${percent}% + 0.5rem, 100% - 11rem)`;
+  return index < buckets / 2 ? { left: beside(((index + 1) / buckets) * 100) } : { right: beside((1 - index / buckets) * 100) };
 }
 
 type PlotFrameProps = {
@@ -52,10 +49,12 @@ export function PlotFrame({ label, range, scale, mark, isNarrow, className = "h-
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (!step) return;
+    if (e.key === "Escape") return setActive(null);
+    const current = active ?? last;
+    const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[e.key];
+    if (next === undefined) return;
     e.preventDefault();
-    setActive((current) => Math.min(last, Math.max(0, (current ?? last) + step)));
+    setActive(Math.min(last, Math.max(0, next)));
   };
 
   return (

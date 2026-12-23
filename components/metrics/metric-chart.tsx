@@ -10,13 +10,10 @@ import { scaleOf } from "@/lib/metrics/scale";
 import type { Unusual } from "@/lib/metrics/unusual";
 import { LATEST_RELEASE } from "@/lib/mock/overview";
 import type { Percentile } from "@/lib/mock/signals";
+import { bucketName } from "@/lib/overview/axis";
 import type { Range } from "@/lib/overview/timeline";
 
-const PERCENTILES: { value: Percentile; label: string; meaning: string }[] = [
-  { value: "p50", label: "p50", meaning: "Half of all requests are faster than this" },
-  { value: "p95", label: "p95", meaning: "95 of 100 requests are faster than this" },
-  { value: "p99", label: "p99", meaning: "99 of 100 requests are faster than this" },
-];
+const PERCENTILES = ["p50", "p95", "p99"].map((value) => ({ value, label: value }));
 
 const PERIOD_BEFORE: Record<string, string> = { "24h": "the day before", "3d": "the 3 days before", "7d": "the 7 days before" };
 const AGO: Record<string, string> = { "24h": "a day ago", "3d": "3 days ago", "7d": "7 days ago" };
@@ -24,7 +21,7 @@ const AGO: Record<string, string> = { "24h": "a day ago", "3d": "3 days ago", "7
 function LineKey({ isBefore, children }: { isBefore?: boolean; children: React.ReactNode }) {
   return (
     <li className="flex items-center gap-2">
-      <span className={isBefore ? "w-5 border-t-2 border-dashed border-(--chart-rest)" : "w-5 border-t-2 border-(--chart-lead)"} /> {children}
+      <span className={isBefore ? "w-5 border-t-2 border-dashed border-muted-foreground" : "w-5 border-t-2 border-(--chart-lead)"} /> {children}
     </li>
   );
 }
@@ -39,10 +36,8 @@ type MetricChartProps = {
 };
 
 export function MetricChart({ metric, unusual, range, hasRelease, percentile, onPercentile }: MetricChartProps) {
-  const { id, name, unit, values, valuesBefore, now, before, isReading } = metric;
+  const { id, name, note, unit, values, valuesBefore, now, before, isReading } = metric;
   const format = (value: number) => formatValue(value, unit);
-  const isTiming = id === "response-time";
-  const note = isTiming ? PERCENTILES.find(({ value }) => value === percentile)?.meaning : metric.note;
   const periodBefore = PERIOD_BEFORE[range.value];
   const compared = isReading ? AGO[range.value] : periodBefore;
 
@@ -54,7 +49,7 @@ export function MetricChart({ metric, unusual, range, hasRelease, percentile, on
           <p className="mt-1 text-sm text-muted-foreground">{note}</p>
         </div>
         <div className="flex items-center gap-2">
-          {isTiming && <Segmented value={percentile} onChange={(value) => onPercentile(value as Percentile)} options={PERCENTILES} />}
+          {id === "response-time" && <Segmented label="Percentile" value={percentile} onChange={(value) => onPercentile(value as Percentile)} options={PERCENTILES} />}
           <Button size="icon-xl" variant="outline" aria-label={`Download ${name} as CSV`} onClick={() => downloadMetric(metric, range)}>
             <Download />
           </Button>
@@ -91,6 +86,7 @@ export function MetricChart({ metric, unusual, range, hasRelease, percentile, on
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
         <LineKey>{range.label}</LineKey>
         <LineKey isBefore>{periodBefore[0].toUpperCase() + periodBefore.slice(1)}</LineKey>
+        <li className="sm:ml-auto">Each point is {bucketName(range)}</li>
       </ul>
     </section>
   );

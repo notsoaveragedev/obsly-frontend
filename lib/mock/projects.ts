@@ -11,6 +11,8 @@ export type Project = {
   createdAt: string;
   // the painting that stands for this project
   cover: ArtName;
+  // a test error was sent from Setup, but nothing came from the app yet
+  hasTested?: boolean;
 };
 
 export const PROJECTS: Project[] = [
@@ -39,7 +41,7 @@ export const PROJECTS: Project[] = [
   {
     id: "mobile-ios",
     name: "mobile-ios",
-    platform: "Swift",
+    platform: "React Native",
     repo: "acme/mobile-ios",
     branch: "release",
     dsn: "https://o6620@ingest.obsly.dev/v1/mobile-ios",

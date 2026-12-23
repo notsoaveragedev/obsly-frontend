@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Clock, FolderKanban } from "lucide-react";
 import { useIssues } from "@/components/issues/issues-provider";
 import { Breakdown } from "@/components/metrics/breakdown";
 import { HourHeatmap } from "@/components/metrics/hour-heatmap";
 import { MetricChart } from "@/components/metrics/metric-chart";
 import { MetricList } from "@/components/metrics/metric-list";
-import { Movement } from "@/components/metrics/movement";
+import { Movement, NoMovement } from "@/components/metrics/movement";
 import { ReleaseHealth } from "@/components/metrics/release-health";
 import { useProjects } from "@/components/projects/projects-provider";
 import { MenuPicker } from "@/components/ui/menu-picker";
@@ -22,13 +23,16 @@ import { ALL } from "@/lib/overview/summary";
 import { RANGES } from "@/lib/overview/timeline";
 import { environmentsOf } from "@/lib/projects/health";
 
-export function MetricsView({ startWith }: { startWith?: string }) {
+export function MetricsView() {
   const { issues: allIssues } = useIssues();
   const { projects } = useProjects();
   const [range, setRange] = useState(RANGES[0]);
   const [project, setProject] = useState(ALL);
-  const [selected, setSelected] = useState(startWith);
+  const selected = useSearchParams().get("metric");
   const [percentile, setPercentile] = useState<Percentile>("p95");
+
+  // kept in the address, so a chart can be linked to
+  const select = (id: MetricId) => window.history.replaceState(null, "", `/metrics?metric=${id}`);
 
   // a project that never sent anything has nothing to measure
   const measured = projects.map(({ id }) => id).filter((id) => environmentsOf(id).length > 0);
@@ -50,7 +54,7 @@ export function MetricsView({ startWith }: { startWith?: string }) {
   const metrics = getMetrics({ issues, projects: chosen, range, percentile });
   const metric = metrics.find(({ id }) => id === selected) ?? metrics[0];
   const unusual = findUnusual(metric);
-  const releases = getReleases(issues, range, chosen);
+  const releases = getReleases(issues, chosen);
 
   return (
     <div className="mx-auto max-w-300">
@@ -76,7 +80,7 @@ export function MetricsView({ startWith }: { startWith?: string }) {
 
       <div className="mt-6 space-y-5">
         <div className="grid rounded-3xl border border-border max-lg:divide-y max-lg:divide-border lg:grid-cols-[17rem_minmax(0,1fr)] lg:divide-x lg:divide-border">
-          <MetricList metrics={metrics} selected={metric.id} onSelect={(id: MetricId) => setSelected(id)} />
+          <MetricList metrics={metrics} selected={metric.id} onSelect={select} />
           <MetricChart
             metric={metric}
             unusual={unusual}
@@ -86,7 +90,7 @@ export function MetricsView({ startWith }: { startWith?: string }) {
             onPercentile={setPercentile}
           />
         </div>
-        {unusual && (
+        {unusual ? (
           <Movement
             key={`${metric.id}-${range.value}-${project}`}
             metric={metric}
@@ -94,6 +98,8 @@ export function MetricsView({ startWith }: { startWith?: string }) {
             explanation={explain(metric, unusual, issues, range)}
             range={range}
           />
+        ) : (
+          metric.limit && <NoMovement metric={metric} />
         )}
       </div>
 

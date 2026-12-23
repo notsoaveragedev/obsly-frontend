@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { useIssues } from "@/components/issues/issues-provider";
 import { NewProjectDialog } from "@/components/projects/new-project-dialog";
@@ -17,6 +18,7 @@ const [DAY] = RANGES;
 export function ProjectsView() {
   const { projects } = useProjects();
   const { issues } = useIssues();
+  const router = useRouter();
   const [isAdding, setIsAdding] = useState(false);
 
   const all = projects.map((project) => {
@@ -73,7 +75,7 @@ export function ProjectsView() {
           </div>
         )}
       </div>
-      <NewProjectDialog open={isAdding} onOpenChange={setIsAdding} />
+      <NewProjectDialog open={isAdding} onOpenChange={setIsAdding} onAdded={(id) => router.push(`/projects/${id}`)} />
     </div>
   );
 }

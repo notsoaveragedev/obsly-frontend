@@ -1,10 +1,11 @@
 import { Check } from "lucide-react";
-import { DSN, INIT_SNIPPETS, INSTALL } from "@/lib/mock/setup";
+import { DSN, INSTALL, startFiles, TEST_CODE } from "@/lib/mock/setup";
+import { FIRST_STEPS } from "@/lib/setup/steps";
 import { AppShell } from "../ui/app-shell";
 import { Panel } from "../ui/panel";
 import { Tag } from "../ui/tag";
 
-const CHECKS = ["SDK handshake", "First event", "Source maps"];
+const [START_FILE] = startFiles("nextjs", DSN);
 
 type StepProps = { number: number; title: string; children: React.ReactNode };
 
@@ -40,15 +41,15 @@ function StatusPanel() {
   return (
     <Panel isMain title="First event received" className="lg:top-36 lg:right-0 lg:w-80">
       <p className="text-base text-(--ink-soft) lg:text-sm">
-        <span className="font-mono text-(--ink)">test.event</span> arrived from localhost:3000.
+        The test error arrived from localhost:3000.
       </p>
       <ul className="mt-4 space-y-3 border-t border-(--line) pt-4 text-base font-medium lg:text-sm">
-        {CHECKS.map((check) => (
-          <li key={check} className="flex items-center gap-2.5">
+        {FIRST_STEPS.map(({ id, title }) => (
+          <li key={id} className="flex items-center gap-2.5">
             <span className="grid size-5 place-items-center rounded-full bg-(--cobalt) text-white">
               <Check size={12} strokeWidth={3} />
             </span>
-            {check}
+            {title}
           </li>
         ))}
       </ul>
@@ -60,14 +61,14 @@ export function SetupMock() {
   return (
     <>
       <AppShell page="Setup" title="Set up web-storefront" note="Three steps to your first event">
-        <Step number={1} title="Copy your project key">
-          <Tag className="text-[0.8125rem]">{DSN}</Tag>
-        </Step>
-        <Step number={2} title="Install the SDK">
+        <Step number={1} title="Install the SDK">
           <Tag className="text-[0.8125rem]">{INSTALL.npm}</Tag>
         </Step>
-        <Step number={3} title="Start it with your app">
-          <pre className="rounded-xl bg-(--stone) px-4 py-3 font-mono text-xs leading-6">{INIT_SNIPPETS.nextjs}</pre>
+        <Step number={2} title="Start it with your app">
+          <pre className="rounded-xl bg-(--stone) px-4 py-3 font-mono text-xs leading-6">{START_FILE.code}</pre>
+        </Step>
+        <Step number={3} title="Check that it works">
+          <Tag className="text-[0.8125rem]">{TEST_CODE}</Tag>
         </Step>
       </AppShell>
       <TerminalPanel />

@@ -53,6 +53,8 @@ const sharePair = (part: Pair, whole: Pair): Pair => [
   part[1].map((value, i) => share(value, whole[1][i])),
 ];
 
+const FASTER_THAN: Record<Percentile, string> = { p50: "half of all requests", p95: "95 of 100 requests", p99: "99 of 100 requests" };
+
 type Input = { issues: Issue[]; projects: string[]; range: Range; percentile: Percentile };
 
 export function getMetrics({ issues, projects, range, percentile }: Input): Metric[] {
@@ -104,7 +106,7 @@ export function getMetrics({ issues, projects, range, percentile }: Input): Metr
   if (projects.includes(MEASURED_PROJECT)) {
     const speed = responseTime(percentile);
     metrics.push(
-      { id: "response-time", name: "Response time", note: `How long ${MEASURED_PROJECT} takes to answer`, unit: "ms", better: "lower", limit: 1.5, ...of(average(speed)), ...latest(speed) },
+      { id: "response-time", name: "Response time", note: `${MEASURED_PROJECT} answers ${FASTER_THAN[percentile]} faster than this`, unit: "ms", better: "lower", limit: 1.5, ...of(average(speed)), ...latest(speed) },
       {
         id: "connections",
         name: "Database connections",

@@ -9,6 +9,7 @@ type ProjectsStore = {
   add: (project: Project) => void;
   replaceKeys: (id: string) => void;
   linkRepo: (id: string, repo: string) => void;
+  markTested: (id: string) => void;
   remove: (id: string) => void;
 };
 
@@ -25,8 +26,9 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
 
   const replaceKeys = (id: string) => update(id, newKeys(id));
   const linkRepo = (id: string, repo: string) => update(id, { repo, branch: "main" });
+  const markTested = (id: string) => update(id, { hasTested: true });
 
-  return <ProjectsContext value={{ projects, add, replaceKeys, linkRepo, remove }}>{children}</ProjectsContext>;
+  return <ProjectsContext value={{ projects, add, replaceKeys, linkRepo, markTested, remove }}>{children}</ProjectsContext>;
 }
 
 export function useProjects() {

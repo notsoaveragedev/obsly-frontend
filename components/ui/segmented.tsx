@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 type Option = { value: string; label: string };
 
 type SegmentedProps = {
+  // names the group for screen readers
+  label: string;
   options: Option[];
   value: string;
   onChange: (value: string) => void;
@@ -12,9 +14,9 @@ type SegmentedProps = {
 };
 
 // compact toggle for mutually-exclusive filters (status, tabs)
-export function Segmented({ options, value, onChange, className }: SegmentedProps) {
+export function Segmented({ label, options, value, onChange, className }: SegmentedProps) {
   return (
-    <div className={cn("inline-flex items-center gap-0.5 rounded-xl bg-muted p-1", className)}>
+    <div role="group" aria-label={label} className={cn("inline-flex items-center gap-0.5 rounded-xl bg-muted p-1", className)}>
       {options.map((opt) => (
         <button
           key={opt.value}

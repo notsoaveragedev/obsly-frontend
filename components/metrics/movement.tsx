@@ -5,27 +5,26 @@ import Link from "next/link";
 import { PaintedPanel } from "@/components/painted-panel";
 import { formatValue } from "@/lib/metrics/format";
 import type { Explanation } from "@/lib/metrics/explain";
-import type { Metric } from "@/lib/metrics/metrics";
-import type { Unusual } from "@/lib/metrics/unusual";
+import type { Metric, MetricId } from "@/lib/metrics/metrics";
+import { isWorseOverall, type Unusual } from "@/lib/metrics/unusual";
 import { ISSUE_DETAILS } from "@/lib/mock/issue-details";
-import { bucketTime } from "@/lib/overview/axis";
+import { bucketName, bucketTime } from "@/lib/overview/axis";
 import type { Range } from "@/lib/overview/timeline";
-
-const bucketName = ({ hoursPerBucket }: Range) => (hoursPerBucket < 1 ? `${hoursPerBucket * 60} minutes` : `${hoursPerBucket} hours`);
 
 function headlineFor({ id, name, better, values, unit }: Metric, { peak }: Unusual, range: Range) {
   const value = `${formatValue(values[peak], unit)}${id === "errors" ? ` in ${bucketName(range)}` : ""}`;
   return better === "higher" ? `${name} fell to ${value}` : `${name} went up to ${value}`;
 }
 
-function reasonsFor({ issue, share, release }: Explanation, from: string) {
+function reasonsFor({ issue, share, release }: Explanation, id: MetricId, from: string) {
+  const counted = id === "crash-free" ? "crashes" : "errors";
   const reasons = [
-    share ? `${issue.id} is behind ${Math.round(share)}% of the errors in this window.` : `${issue.id} fits: ${issue.type} in ${issue.culprit}.`,
+    share ? `${issue.id} is behind ${Math.round(share)}% of the ${counted} in this window.` : `${issue.id} fits: ${issue.type} in ${issue.culprit}.`,
   ];
   return release ? [`${release} went out just as this began, at ${from}.`, ...reasons] : reasons;
 }
 
-function Why({ explanation, from }: { explanation: Explanation; from: string }) {
+function Why({ explanation, id, from }: { explanation: Explanation; id: MetricId; from: string }) {
   const { issue } = explanation;
   const { summary, fix } = ISSUE_DETAILS[issue.id];
 
@@ -35,13 +34,19 @@ function Why({ explanation, from }: { explanation: Explanation; from: string }) 
         <h3 className="font-semibold tracking-tight">The likely cause</h3>
         <p className="mt-2 max-w-[60ch] leading-relaxed text-pretty">{summary}</p>
         <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-pretty text-muted-foreground">
-          Suggested fix in <span className="font-mono text-xs break-words">{fix.file}</span>. {fix.note}
+          {issue.status === "resolved" ? (
+            "This issue is resolved, so there is nothing left to do."
+          ) : (
+            <>
+              Suggested fix in <span className="font-mono text-xs break-words">{fix.file}</span>. {fix.note}
+            </>
+          )}
         </p>
       </div>
       <div>
         <h3 className="font-semibold tracking-tight">What points to it</h3>
         <ul className="mt-2">
-          {reasonsFor(explanation, from).map((reason) => (
+          {reasonsFor(explanation, id, from).map((reason) => (
             <li key={reason} className="border-t border-border py-2.5 text-sm leading-relaxed last:border-b">
               {reason}
             </li>
@@ -86,7 +91,19 @@ export function Movement({ metric, unusual, explanation, range }: MovementProps)
           )}
         </div>
       </div>
-      {isExplained && explanation && <Why explanation={explanation} from={from} />}
+      {isExplained && explanation && <Why explanation={explanation} id={metric.id} from={from} />}
     </section>
+  );
+}
+
+// the same place when no moment stands out, so the page still answers the question
+export function NoMovement({ metric }: { metric: Metric }) {
+  const { name, unit, now, before } = metric;
+  return (
+    <p className="rounded-3xl border border-border px-5 py-4 text-muted-foreground sm:px-7">
+      {isWorseOverall(metric)
+        ? `${name} went from ${formatValue(before, unit)} to ${formatValue(now, unit)}. The whole period is different, so no single moment stands out.`
+        : "Nothing unusual in this period."}
+    </p>
   );
 }

@@ -86,7 +86,7 @@ export function IssuesView() {
         <IssueSearch value={filters.query} onChange={(query) => update({ query })} />
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <Segmented className="max-sm:w-full" options={STATUSES} value={statusIn(filters.query)} onChange={(status) => update({ query: withStatus(filters.query, status) })} />
+        <Segmented label="Status" className="max-sm:w-full" options={STATUSES} value={statusIn(filters.query)} onChange={(status) => update({ query: withStatus(filters.query, status) })} />
         <p aria-live="polite" className="text-sm text-muted-foreground sm:ml-auto">
           {found.length} {found.length === 1 ? "issue" : "issues"}, {filters.from ? "events in these dates" : "events since first seen"}
         </p>

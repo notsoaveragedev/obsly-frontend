@@ -26,6 +26,9 @@ export function axisTicks(range: Range) {
   return ticks.reverse();
 }
 
+// how much time one point covers
+export const bucketName = ({ hoursPerBucket }: Range) => (hoursPerBucket < 1 ? `${hoursPerBucket * 60} minutes` : `${hoursPerBucket} hours`);
+
 // "14:00", with the day in front when the range is longer than one
 export function bucketTime(index: number, range: Range) {
   const start = (range.buckets - index) * range.hoursPerBucket;

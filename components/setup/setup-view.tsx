@@ -1,122 +1,76 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Rocket, Settings } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { FolderKanban, Plus } from "lucide-react";
+import { NewProjectDialog } from "@/components/projects/new-project-dialog";
+import { useProjects } from "@/components/projects/projects-provider";
+import { SetupBanner } from "@/components/setup/setup-banner";
+import { StepList } from "@/components/setup/step-list";
 import { Button } from "@/components/ui/button";
-import { Segmented } from "@/components/ui/segmented";
-import { CodeBlock } from "@/components/ui/code-block";
-import { CopyButton } from "@/components/ui/copy-button";
-import { StepNum } from "@/components/setup/step-num";
-import { CopyField } from "@/components/setup/copy-field";
-import { GithubAccount } from "@/components/setup/github-account";
-import { GithubConnect } from "@/components/setup/github-connect";
-import { LiveStatus } from "@/components/setup/live-status";
-import { toast } from "@/components/ui/toast";
-import { DSN, API_KEY, INSTALL, INIT_SNIPPETS } from "@/lib/mock/setup";
+import { MenuPicker } from "@/components/ui/menu-picker";
+import type { Project } from "@/lib/mock/projects";
+import { doneSteps, isLive, nextStep, type StepId } from "@/lib/setup/steps";
 
-const PMS = Object.keys(INSTALL).map((k) => ({ value: k, label: k }));
-const FRAMEWORKS = [
-  { value: "nextjs", label: "Next.js" },
-  { value: "node", label: "Node" },
-  { value: "react", label: "React" },
-];
-
-export function SetupView() {
-  const router = useRouter();
-  const [pm, setPm] = useState("npm");
-  const [fw, setFw] = useState("nextjs");
-  const [received, setReceived] = useState(false);
-
-  // simulate the first event arriving while the user is still reading
-  useEffect(() => {
-    if (received) return;
-    const t = window.setTimeout(() => setReceived(true), 6500);
-    return () => window.clearTimeout(t);
-  }, [received]);
-
-  // celebrate the first event, however it arrived (auto or manual)
-  useEffect(() => {
-    if (received) toast.success("First event received!", "Your test event arrived from localhost:3000.");
-  }, [received]);
+function ProjectSetup({ project }: { project: Project }) {
+  const { markTested } = useProjects();
+  const done = doneSteps(project);
+  const next = nextStep(done);
+  const [open, setOpen] = useState<StepId[]>(next ? [next.id] : []);
+  const toggle = (id: StepId) => setOpen((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
 
   return (
-    <div className="mx-auto max-w-230 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="mb-1 flex items-center gap-2 text-[0.78125rem] text-muted-foreground">
-            <Rocket size={14} /> New project
-          </div>
-          <h1 className="text-[1.375rem] font-bold tracking-tight">Set up web-storefront</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">Three steps to your first event. Should take about two minutes.</p>
+    <div className="mt-6 space-y-10">
+      <SetupBanner project={project} done={done.length} onArrive={() => markTested(project.id)} />
+      <StepList project={project} done={done} open={open} onToggle={toggle} />
+    </div>
+  );
+}
+
+export function SetupView() {
+  const { projects } = useProjects();
+  const picked = useSearchParams().get("project");
+  const [isAdding, setIsAdding] = useState(false);
+
+  // someone who comes here without a choice most likely has one left to finish
+  const project =
+    projects.find(({ id }) => id === picked) ??
+    projects.findLast((item) => !isLive(item)) ??
+    projects.find((item) => nextStep(doneSteps(item))) ??
+    projects[0];
+
+  // kept in the address, so a reload or a shared link opens the same project
+  const pick = (id: string) => window.history.replaceState(null, "", `/onboarding?project=${id}`);
+
+  return (
+    <div className="mx-auto max-w-300">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Setup</h1>
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+          {project && (
+            <MenuPicker
+              label="Project"
+              icon={FolderKanban}
+              value={project.id}
+              onChange={pick}
+              options={projects.map(({ id, name }) => ({ value: id, label: name }))}
+            />
+          )}
+          <Button size="xl" variant="outline" onClick={() => setIsAdding(true)}>
+            <Plus /> New project
+          </Button>
         </div>
-        <Button variant="ghost" className="text-muted-foreground" onClick={() => router.push("/settings")}>
-          <Settings size={14} /> Project settings
-        </Button>
-      </div>
+      </header>
 
-      <GithubAccount />
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_20rem]">
-        {/* steps */}
-        <div className="space-y-4">
-          {/* step 1 — credentials */}
-          <Card className="p-5">
-            <div className="flex items-center gap-3">
-              <StepNum n={1} done />
-              <div className="text-sm font-semibold">Project credentials</div>
-              <Badge tone="ok" className="ml-auto">
-                Created
-              </Badge>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-3 pl-9 sm:grid-cols-2">
-              <CopyField label="DSN" value={DSN} />
-              <CopyField label="API key" value={API_KEY} secret />
-            </div>
-          </Card>
-
-          {/* step 2 — install */}
-          <Card className="p-5">
-            <div className="flex items-center gap-3">
-              <StepNum n={2} />
-              <div className="text-sm font-semibold">Install the SDK</div>
-            </div>
-            <div className="mt-4 pl-9">
-              <div className="mb-2">
-                <Segmented value={pm} onChange={setPm} options={PMS} />
-              </div>
-              <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2.5">
-                <span className="select-none text-muted-foreground/60">$</span>
-                <span className="flex-1 font-mono text-[0.78125rem] text-foreground">{INSTALL[pm]}</span>
-                <CopyButton text={INSTALL[pm]} />
-              </div>
-            </div>
-          </Card>
-
-          {/* step 3 — initialize */}
-          <Card className="p-5">
-            <div className="flex items-center gap-3">
-              <StepNum n={3} />
-              <div className="text-sm font-semibold">Initialize Obsly</div>
-            </div>
-            <div className="mt-4 pl-9">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <Segmented value={fw} onChange={setFw} options={FRAMEWORKS} />
-                <CopyButton text={INIT_SNIPPETS[fw]} label="Copy" />
-              </div>
-              <CodeBlock code={INIT_SNIPPETS[fw]} />
-            </div>
-          </Card>
-
-          {/* step 4 — connect repos */}
-          <GithubConnect />
+      {project ? (
+        <ProjectSetup key={project.id} project={project} />
+      ) : (
+        <div className="mt-7 rounded-xl bg-muted px-5 py-10 text-center">
+          <p className="font-medium">No projects yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Add a repository and its setup steps appear here.</p>
         </div>
-
-        {/* live status rail */}
-        <LiveStatus received={received} onSimulate={() => setReceived(true)} />
-      </div>
+      )}
+      <NewProjectDialog open={isAdding} onOpenChange={setIsAdding} onAdded={pick} />
     </div>
   );
 }
