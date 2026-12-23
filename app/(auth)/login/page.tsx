@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Mail, Lock, ArrowRight } from "lucide-react";
-import { setToken } from "@/lib/auth";
+import { APP_HOME, setToken } from "@/lib/auth";
 import { loginSchema } from "@/lib/validations/auth";
 import { InputField } from "@/components/ui/input-field";
 import { PasswordStrength } from "@/components/ui/password-strength";
@@ -33,7 +33,7 @@ export default function LoginPage() {
     setErrors({});
     setBusy(true);
     setToken();
-    setTimeout(() => router.push("/"), 700);
+    setTimeout(() => router.push(APP_HOME), 700);
   };
 
   return (

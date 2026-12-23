@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
-import { setToken } from "@/lib/auth";
+import { APP_HOME, setToken } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { AuthCard } from "@/components/auth/auth-card";
@@ -84,7 +84,7 @@ function OtpContent() {
         return;
       }
       setToken();
-      router.push("/");
+      router.push(APP_HOME);
     }, 700);
   };
 

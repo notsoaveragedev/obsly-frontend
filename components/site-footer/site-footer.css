@@ -1,0 +1,41 @@
+.site-footer {
+  --footer-muted: #9a9aa0;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(680px, 58vw, 900px);
+  background: #0a0a0c;
+  color: #f2f2f0;
+}
+
+/* fine film grain over the whole scene */
+.site-footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+}
+
+.site-footer .footer-link {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--footer-muted);
+  font-size: 0.875rem;
+  background: linear-gradient(currentColor, currentColor) 0 90% / 0 1px no-repeat;
+  transition:
+    color 0.2s,
+    background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.site-footer .footer-link:hover {
+  color: #f2f2f0;
+  background-size: 100% 1px;
+}
+
+.site-footer :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

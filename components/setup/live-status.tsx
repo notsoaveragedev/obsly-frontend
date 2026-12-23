@@ -6,6 +6,7 @@ import { Check, Sparkles, Send, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { LiveDot } from "@/components/live-dot";
+import { APP_HOME } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const CHECKS = [
@@ -50,7 +51,7 @@ export function LiveStatus({ received, onSimulate }: LiveStatusProps) {
                 <span className="text-ok">just now</span>
               </div>
             </div>
-            <Button className="mt-4 w-full" onClick={() => router.push("/")}>
+            <Button className="mt-4 w-full" onClick={() => router.push(APP_HOME)}>
               Go to dashboard <ArrowRight size={14} />
             </Button>
           </motion.div>

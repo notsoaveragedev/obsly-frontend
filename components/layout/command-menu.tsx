@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Sparkles, ArrowRight, LayoutGrid, FolderKanban, Bug, LineChart, Rocket, Settings } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { APP_HOME } from "@/lib/auth";
 
 const SUGGESTIONS = [
   "Why did errors spike at 2pm?",
@@ -15,7 +16,7 @@ const SUGGESTIONS = [
 ];
 
 const NAV = [
-  { label: "Go to Dashboard", href: "/", kbd: "D", icon: LayoutGrid },
+  { label: "Go to Dashboard", href: APP_HOME, kbd: "D", icon: LayoutGrid },
   { label: "Open Projects", href: "/projects", kbd: "R", icon: FolderKanban },
   { label: "Open Issues", href: "/issues", kbd: "I", icon: Bug },
   { label: "Open Metrics", href: "/metrics", kbd: "M", icon: LineChart },

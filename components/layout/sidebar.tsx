@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutGrid, FolderKanban, Bug, LineChart, Rocket, Settings, LogOut } from "lucide-react";
-import { clearToken } from "@/lib/auth";
+import { APP_HOME, clearToken } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import { LiveDot } from "@/components/live-dot";
@@ -12,7 +12,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { OrgSwitcher } from "@/components/layout/org-switcher";
 
 const NAV = [
-  { href: "/", label: "Overview", icon: LayoutGrid },
+  { href: APP_HOME, label: "Overview", icon: LayoutGrid },
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/issues", label: "Issues", icon: Bug, badge: "5" },
   { href: "/metrics", label: "Metrics", icon: LineChart },
@@ -21,7 +21,7 @@ const NAV = [
 ];
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return pathname.startsWith(href);
 }
 
 export function Sidebar() {

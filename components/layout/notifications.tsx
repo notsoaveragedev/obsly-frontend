@@ -7,6 +7,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Badge } from "@/components/ui/badge";
 import { Segmented } from "@/components/ui/segmented";
 import { LiveDot } from "@/components/live-dot";
+import { APP_HOME } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { NOTIFICATIONS, type Notification } from "@/lib/mock/notifications";
 
@@ -133,7 +134,7 @@ export function Notifications() {
           <button
             onClick={() => {
               setOpen(false);
-              router.push("/");
+              router.push(APP_HOME);
             }}
             className="text-[0.75rem] font-medium text-primary hover:underline"
           >

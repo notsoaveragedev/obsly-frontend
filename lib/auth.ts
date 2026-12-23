@@ -1,6 +1,9 @@
 // demo auth — swap for real API calls later
 export const TOKEN_COOKIE = "obsly_token";
 
+// first screen after signing in
+export const APP_HOME = "/overview";
+
 // routes reachable without a token
 export const AUTH_ROUTES = ["/login", "/signup", "/forgot", "/reset", "/otp"];
 

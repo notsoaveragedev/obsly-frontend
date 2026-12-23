@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { setToken } from "@/lib/auth";
+import { APP_HOME, setToken } from "@/lib/auth";
 import { ProviderButton } from "@/components/ui/provider-button";
 import { GoogleMark, GitHubMark } from "@/components/brand-marks";
 
@@ -14,7 +14,7 @@ export function SocialAuth() {
     // demo: pretend the OAuth round-trip succeeded, then enter the app
     setBusy(which);
     setToken();
-    setTimeout(() => router.push("/"), 900);
+    setTimeout(() => router.push(APP_HOME), 900);
   };
 
   return (

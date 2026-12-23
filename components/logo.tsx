@@ -19,7 +19,7 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
   return (
     <span className={cn("inline-flex items-center gap-1", className)}>
       <span
-        className={cn("flex items-center justify-center text-white", s.box)}
+        className={cn("flex items-center justify-center", s.box)}
       >
         <Bug size={s.icon} />
       </span>

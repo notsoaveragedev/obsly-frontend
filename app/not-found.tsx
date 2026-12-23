@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { LayoutDashboard, ArrowLeft } from "lucide-react";
+import { APP_HOME } from "@/lib/auth";
 
 export default function NotFound() {
   return (
@@ -31,7 +32,7 @@ export default function NotFound() {
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/"
+            href={APP_HOME}
             className="ring-focus inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
           >
             <LayoutDashboard size={16} /> Back to dashboard

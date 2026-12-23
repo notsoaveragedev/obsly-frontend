@@ -1,0 +1,252 @@
+/* layout: without scroll timelines everything simply stacks and stays readable */
+.explain-track {
+  overflow: clip;
+  view-timeline: --explain block;
+}
+.explain-stage {
+  display: grid;
+  gap: 5rem;
+  padding-block: 5rem 7rem;
+}
+.explain-copy {
+  display: contents;
+}
+.explain-points {
+  order: 3;
+}
+.explain-steps {
+  display: none;
+}
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .explain-steps { display: block; }
+}
+.explain-rule {
+  border-top: 1px solid var(--line);
+}
+.explain-panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+.explain-panel-trail {
+  transform: translate(-20%, 9%) rotate(-3deg) scale(0.92);
+}
+.explain-panel-fault {
+  transform: translate(17%, -7%) rotate(2deg);
+}
+.explain-panel-stack {
+  transform: translate(-9%, -5%) rotate(-1deg) scale(0.96);
+}
+.explain-window {
+  box-shadow:
+    0 1px 2px rgb(10 14 50 / 0.12),
+    0 30px 60px -20px rgb(10 14 50 / 0.45);
+}
+
+@media (min-width: 64rem) {
+  .explain-stage {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    padding-block: 9rem;
+  }
+  .explain-copy {
+    display: grid;
+    gap: 6rem;
+  }
+}
+
+/* the crash demo */
+.explain-type,
+.explain-sweep {
+  display: inline-block;
+}
+.explain-raw {
+  clip-path: inset(100% 0 0 0);
+}
+.explain-clear {
+  clip-path: inset(0);
+}
+.explain-scan {
+  visibility: hidden;
+}
+[data-phase="done"] .explain-raw,
+[data-phase="done"] .explain-clear {
+  transition: clip-path 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+[data-phase="typing"] .explain-raw,
+[data-phase="ready"] .explain-raw,
+[data-view="trace"] .explain-raw {
+  clip-path: inset(0);
+}
+[data-phase="typing"] .explain-clear,
+[data-phase="ready"] .explain-clear,
+[data-view="trace"] .explain-clear {
+  clip-path: inset(0 0 100% 0);
+}
+[data-phase="typing"] .explain-type {
+  animation: explain-type 340ms steps(var(--chars)) both;
+  animation-delay: calc(200ms + var(--i) * 210ms);
+}
+[data-phase="ready"] .explain-nudge {
+  animation: explain-press 260ms ease-in-out 1350ms;
+}
+
+[data-phase="scanning"] {
+  --scan: 2700ms;
+}
+[data-phase="scanning"] .explain-raw {
+  animation: explain-wipe-out var(--scan) linear both;
+}
+[data-phase="scanning"] .explain-clear {
+  animation: explain-wipe-in var(--scan) linear both;
+}
+[data-phase="scanning"] .explain-scan {
+  visibility: visible;
+  animation: explain-scan var(--scan) linear both;
+}
+[data-phase="scanning"] .explain-spinner {
+  animation: explain-spin 800ms linear infinite;
+}
+[data-phase="scanning"] .explain-sweep {
+  background-image: linear-gradient(
+    90deg,
+    var(--ink) 0 33.33%,
+    var(--cobalt) 42%,
+    var(--cobalt-400) 50%,
+    var(--cobalt-400) 58%,
+    transparent 66.67%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: explain-sweep 620ms ease-in-out both;
+  animation-delay: calc(var(--at) * 2200ms + 120ms);
+}
+
+@keyframes explain-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes explain-press {
+  50% { scale: 0.93; }
+}
+@keyframes explain-wipe-out {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+@keyframes explain-wipe-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes explain-scan {
+  from { transform: none; }
+  92% { opacity: 1; }
+  to { transform: translateY(100%); opacity: 0; }
+}
+@keyframes explain-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@keyframes explain-spin {
+  to { rotate: 360deg; }
+}
+
+/* scroll choreography */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .explain-track { height: 260vh; }
+    .explain-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      min-height: 40rem;
+      padding-block: 5rem 2rem;
+    }
+    .explain-copy {
+      position: relative;
+      z-index: 1;
+      align-items: center;
+    }
+    .explain-copy > * { grid-area: 1 / 1; }
+
+    .explain-intro,
+    .explain-points,
+    .explain-rule,
+    .explain-collage,
+    .explain-panel,
+    .explain-phone {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --explain;
+    }
+    .explain-collage { animation-name: explain-settle; animation-range: entry 40% contain 62%; }
+    .explain-intro { animation-name: explain-leave; animation-range: contain 30% contain 37%; }
+    .explain-points { animation-name: explain-arrive; animation-range: contain 35% contain 43%; }
+    .explain-rule { animation-name: explain-rule; animation-range: contain 36% contain 45%; }
+    .explain-rule:nth-child(2) { animation-range: contain 38% contain 47%; }
+    .explain-rule:nth-child(3) { animation-range: contain 40% contain 49%; }
+    .explain-panel { animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.2); }
+    .explain-panel-fault { animation-name: explain-stack-fault; animation-range: contain 6% contain 54%; }
+    .explain-panel-trail { animation-name: explain-stack-trail; animation-range: contain 12% contain 60%; }
+    .explain-panel-stack { animation-name: explain-stack-stack; animation-range: contain 18% contain 66%; }
+    .explain-phone { animation-name: explain-phone; animation-range: cover; }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+    .explain-collage { view-timeline: --collage block; }
+    .explain-panel,
+    .explain-phone {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --collage;
+      animation-range: entry 70% exit 20%;
+    }
+    .explain-panel-fault { animation-name: explain-stack-fault; }
+    .explain-panel-trail { animation-name: explain-stack-trail; }
+    .explain-panel-stack { animation-name: explain-stack-stack; }
+    .explain-phone { animation-name: explain-phone-small; }
+  }
+}
+
+@keyframes explain-settle {
+  from { transform: translate(4%, 6vh) scale(1.1); }
+  to { transform: none; }
+}
+@keyframes explain-leave {
+  to { opacity: 0; transform: translateY(-14vh); visibility: hidden; }
+}
+@keyframes explain-arrive {
+  from { opacity: 0; transform: translateY(14vh); visibility: hidden; }
+}
+@keyframes explain-rule {
+  from { opacity: 0; transform: translateY(3rem); }
+}
+@keyframes explain-stack-fault {
+  from { transform: translate(34%, -13%) rotate(3deg) scale(1.08); }
+  to { transform: translate(3.5%, -2.5%) rotate(3.5deg) scale(0.98); }
+}
+@keyframes explain-stack-trail {
+  from { transform: translate(-27%, 17%) rotate(-5deg) scale(0.98); }
+  to { transform: translate(-3%, 1%) rotate(-5deg) scale(0.97); }
+}
+@keyframes explain-stack-stack {
+  from { transform: translate(-15%, -11%) rotate(-2deg) scale(1.02); }
+  to { transform: translate(-1.5%, 0) rotate(-2deg) scale(0.99); }
+}
+@keyframes explain-phone-small {
+  from { transform: translateY(12%); }
+  to { transform: translateY(-14%); }
+}
+@keyframes explain-phone {
+  from { transform: translateY(28%); }
+  to { transform: translateY(-45%); }
+}
+
+/* nothing moves offscreen or for people who asked for less motion */
+[data-paused="true"] .explain-window * {
+  animation-play-state: paused;
+}

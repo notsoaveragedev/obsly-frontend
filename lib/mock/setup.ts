@@ -11,7 +11,7 @@ export const INSTALL: Record<string, string> = {
 
 export const INIT_SNIPPETS: Record<string, string> = {
   nextjs: `// instrumentation.ts
-import { Obsly } from "@obsly/sdk";
+import { Obsly } from "@obsly/sdk/node";
 
 Obsly.init({
   dsn: "${DSN}",
@@ -30,7 +30,6 @@ import { Obsly } from "@obsly/sdk/react";
 
 Obsly.init({
   dsn: "${DSN}",
-  replaysSessionSampleRate: 0.1,
 });`,
 };
 

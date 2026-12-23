@@ -1,0 +1,18 @@
+.closing-signal {
+  stroke-dasharray: 7 113;
+  stroke-dashoffset: 9;
+  animation: closing-signal linear infinite;
+}
+[data-paused="true"] .closing-signal {
+  animation-play-state: paused;
+}
+@keyframes closing-signal {
+  from { stroke-dashoffset: 9; }
+  to { stroke-dashoffset: -111; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing-signal {
+    stroke-dashoffset: -46;
+    animation: none;
+  }
+}

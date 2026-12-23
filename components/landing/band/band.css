@@ -1,0 +1,28 @@
+.band-line {
+  padding-bottom: 0.32em;
+  color: var(--cobalt);
+  font-size: min(12.6vw, 13rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* the line sinks behind the torn sheet as it passes the middle of the screen */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band-scope { timeline-scope: --band; }
+    .band-trigger { view-timeline: --band block; }
+    .band-line {
+      animation-name: band-sink;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --band;
+      animation-range: cover 38% cover 96%;
+    }
+  }
+}
+@keyframes band-sink {
+  to { transform: translateY(120%); }
+}

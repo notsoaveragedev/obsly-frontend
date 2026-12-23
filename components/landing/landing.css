@@ -1,0 +1,125 @@
+/* neutral page, one cobalt family; red appears only in paint and error text */
+
+.landing {
+  color-scheme: light;
+
+  --ink: #0e1018;
+  --ink-soft: #565a68;
+  --page: #ffffff;
+  --stone: #f2f2ef;
+  --line: #dfdfda;
+  --night: #0a0a0c;
+
+  /* brand: the one colour family, light to dark */
+  --cobalt-50: #f1f4ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-200: #bfccff;
+  --cobalt-400: #6d86f5;
+  --cobalt: #2340dc;
+  --cobalt-700: #1a2fa8;
+  --cobalt-deep: #101f7a;
+
+  /* an error, never a button or a background */
+  --vermilion: #cb310b;
+
+  /* status only: small marks, never a section background */
+  --warning: #ffb52e;
+  --resolved: #0b7a63;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* what shows when the page is pulled past its end: the footer colour */
+html:has(.landing) {
+  background: #0a0a0c;
+}
+@media (hover: hover) {
+  html:has(.landing) {
+    overscroll-behavior-y: none;
+  }
+}
+body:has(.landing) {
+  background: #fff;
+}
+
+.landing-wrap {
+  width: min(92%, 80rem);
+  margin-inline: auto;
+}
+
+.landing-h1,
+.landing-h2,
+.landing-h3 {
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.landing-h1 {
+  font-size: clamp(2.75rem, 6.2vw, 5.5rem);
+  line-height: 0.98;
+}
+.landing-h2 {
+  font-size: clamp(2.25rem, 4.8vw, 4.25rem);
+  line-height: 1.02;
+}
+.landing-h3 {
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.landing-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.75rem;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+.landing-button:active {
+  transform: scale(0.97);
+}
+.landing-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.landing-button-primary {
+  background: var(--cobalt);
+  color: #fff;
+}
+.landing-button-dark {
+  background: var(--ink);
+  color: #fff;
+}
+.landing-button-light {
+  background: #fff;
+  color: var(--ink);
+}
+.landing-button-ghost {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  color: #fff;
+}
+@media (hover: hover) {
+  .landing-button-primary:hover {
+    background: var(--cobalt-700);
+  }
+  .landing-button-dark:hover {
+    background: #2a2d3a;
+  }
+  .landing-button-light:hover {
+    background: var(--cobalt-100);
+  }
+  .landing-button-ghost:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+}
