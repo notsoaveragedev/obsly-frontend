@@ -11,7 +11,7 @@ import { AI_ROOTCAUSE, AI_FIX } from "@/lib/mock/issue-detail";
 
 export function AiRootCause() {
   return (
-    <Card glow className="border-primary/25 p-5">
+    <Card highlight className="border-primary/25 p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary">

@@ -98,14 +98,14 @@ export function MetricChart({
             <defs>
               {series.map((s, si) => (
                 <linearGradient key={si} id={`${gid}-${si}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={colorOf(s.tone)} stopOpacity="0.24" />
+                  <stop offset="0%" stopColor={colorOf(s.tone)} stopOpacity="0.1" />
                   <stop offset="100%" stopColor={colorOf(s.tone)} stopOpacity="0.01" />
                 </linearGradient>
               ))}
             </defs>
 
             {gridLines.map((y, i) => (
-              <line key={i} x1={padL} y1={y} x2={w - padR} y2={y} stroke="hsl(var(--grid))" strokeWidth="1" strokeDasharray="3 4" />
+              <line key={i} x1={padL} y1={y} x2={w - padR} y2={y} stroke="hsl(var(--grid))" strokeWidth="1" />
             ))}
 
             {series.map((s, si) => {

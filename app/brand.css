@@ -1,4 +1,6 @@
-/* the Obsly look: neutral page, one cobalt family; red appears only in paint and error text */
+/* the Obsly look: neutral page, one cobalt family; red appears only in paint and error text.
+   .brand repeats the light palette, so the landing and account pages stay light in dark mode */
+:root,
 .brand {
   color-scheme: light;
 
@@ -25,27 +27,92 @@
   --warning: #ffb52e;
   --resolved: #0b7a63;
 
-  /* the same palette for the shared form and card components */
+  /* the frame around the app's page */
+  --shell: #f7f7f4;
+
+  /* charts: the one thing to look at, and everything else */
+  --chart-lead: #1a2fa8;
+  --chart-rest: #93a6fa;
+
+  /* the same palette for the shared components */
   --radius: 0.75rem;
   --background: 0 0% 100%;
   --foreground: 228 26% 7.5%;
   --card: 0 0% 100%;
   --card-foreground: 228 26% 7.5%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 228 26% 7.5%;
   --muted: 60 10% 94%;
   --muted-foreground: 227 9% 37%;
+  --secondary: 60 10% 94%;
+  --secondary-foreground: 228 26% 7.5%;
   --accent: 60 10% 94%;
   --accent-foreground: 228 26% 7.5%;
   --border: 60 7% 86%;
+  --grid: 60 7% 90%;
   --input: 227 7% 58%;
   --ring: 231 73% 50%;
   --primary: 231 73% 50%;
   --primary-foreground: 0 0% 100%;
+  --brand: 231 73% 50%;
   --danger: 12 90% 42%;
-  --warn: 39 100% 59%;
+  --warn: 32 95% 32%;
   --ok: 168 83% 26%;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
+/* the same rooms at night; the cobalt ramp runs the other way */
+.dark {
+  color-scheme: dark;
+
+  --ink: #f1f1ed;
+  --ink-soft: #a5a8b4;
+  --page: #101117;
+  --stone: #1b1d25;
+  --line: #282b35;
+
+  --cobalt-50: #141a36;
+  --cobalt-100: #1b2550;
+  --cobalt-200: #2f4193;
+  --cobalt-400: #5d7bf5;
+  --cobalt: #7f9bff;
+  --cobalt-700: #b9c8ff;
+  --cobalt-deep: #dde5ff;
+
+  --vermilion: #ff8362;
+  --resolved: #45c3a1;
+
+  --shell: #0a0a0c;
+
+  --chart-lead: #b4c4ff;
+  --chart-rest: #4a63cf;
+
+  --background: 231 18% 7.6%;
+  --foreground: 60 12% 94%;
+  --card: 231 18% 7.6%;
+  --card-foreground: 60 12% 94%;
+  --popover: 230 16% 11%;
+  --popover-foreground: 60 12% 94%;
+  --muted: 228 16% 12.5%;
+  --muted-foreground: 228 9% 68%;
+  --secondary: 228 16% 14%;
+  --secondary-foreground: 60 12% 94%;
+  --accent: 228 16% 14%;
+  --accent-foreground: 60 12% 94%;
+  --border: 226 14% 18%;
+  --grid: 226 14% 15%;
+  --input: 226 9% 44%;
+  --ring: 227 100% 75%;
+  --primary: 227 100% 75%;
+  --primary-foreground: 231 40% 9%;
+  --brand: 227 100% 75%;
+  --danger: 13 100% 69%;
+  --warn: 39 100% 62%;
+  --ok: 164 51% 52%;
+}
+
+.brand {
   background: var(--page);
   color: var(--ink);
 }
@@ -103,6 +170,10 @@
 .brand-button-light {
   background: #fff;
   color: var(--ink);
+}
+/* it only sits on paint, where a dark outline would disappear */
+.brand-button-light:focus-visible {
+  outline-color: #fff;
 }
 .brand-button-ghost {
   background: rgb(255 255 255 / 0.12);

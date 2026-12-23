@@ -1,18 +1,22 @@
 import type { LucideIcon } from "lucide-react";
 
-// card/section heading with an optional right-aligned action
+// card/section heading with an optional note and right-aligned action
 type SectionTitleProps = {
   icon?: LucideIcon;
+  note?: React.ReactNode;
   action?: React.ReactNode;
   children: React.ReactNode;
 };
 
-export function SectionTitle({ icon: Icon, action, children }: SectionTitleProps) {
+export function SectionTitle({ icon: Icon, note, action, children }: SectionTitleProps) {
   return (
-    <div className="mb-3 flex items-center justify-between">
-      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        {Icon && <Icon size={15} className="text-muted-foreground" />}
-        {children}
+    <div className="mb-4 flex items-start justify-between gap-4">
+      <div>
+        <h2 className="flex items-center gap-2 text-lg leading-tight font-semibold tracking-tight">
+          {Icon && <Icon size={16} className="text-muted-foreground" />}
+          {children}
+        </h2>
+        {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
       </div>
       {action}
     </div>

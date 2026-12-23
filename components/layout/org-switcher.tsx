@@ -12,20 +12,21 @@ import {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input-field";
 import { toast } from "@/components/ui/toast";
 import { ORGS, type Org } from "@/lib/mock/orgs";
 
-// avatar with the org initial on the brand gradient
+// the org initial on a cobalt square
 function OrgMark({ initial }: { initial: string }) {
   return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-primary to-purple-500 text-[0.75rem] font-bold text-white">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
       {initial}
     </span>
   );
 }
+
+const countOf = (projects: number) => `${projects} ${projects === 1 ? "project" : "projects"}`;
 
 export function OrgSwitcher() {
   const [orgs, setOrgs] = useState<Org[]>(ORGS);
@@ -43,47 +44,43 @@ export function OrgSwitcher() {
     setOrgId(id);
     setName("");
     setCreateOpen(false);
-    toast.success("Organization created", `${trimmed} is ready — you're now switched to it.`);
+    toast.success("Organization created", `${trimmed} is ready, and you are in it now.`);
   };
 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger className="ring-focus flex w-full items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2 text-left transition-colors hover:bg-accent aria-expanded:border-primary/40 aria-expanded:bg-accent">
+        <DropdownMenuTrigger className="ring-focus flex w-full items-center gap-2.5 rounded-xl border border-border bg-background p-2 pr-3 text-left transition-colors hover:border-foreground/25 aria-expanded:border-foreground/25">
           <OrgMark initial={current.initial} />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[0.78125rem] font-semibold">{current.name}</div>
-            <div className="truncate text-[0.65625rem] text-muted-foreground">
-              {current.plan} · {current.projects} projects
+            <div className="truncate text-sm font-semibold">{current.name}</div>
+            <div className="truncate text-xs text-muted-foreground">
+              {current.plan} plan, {countOf(current.projects)}
             </div>
           </div>
           <ChevronsUpDown size={14} className="shrink-0 text-muted-foreground" />
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="start" className="w-54">
+        <DropdownMenuContent align="start" className="w-58">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Organizations</DropdownMenuLabel>
             {orgs.map((org) => (
               <DropdownMenuItem key={org.id} onClick={() => setOrgId(org.id)}>
                 <OrgMark initial={org.initial} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[0.78125rem] font-medium">{org.name}</div>
-                  <div className="truncate text-[0.65625rem] text-muted-foreground">{org.plan}</div>
+                  <div className="truncate text-sm font-medium">{org.name}</div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {org.plan} plan, {countOf(org.projects)}
+                  </div>
                 </div>
-                {org.id === orgId ? (
-                  <Check size={15} className="text-primary" />
-                ) : (
-                  <Badge tone="muted" className="text-[0.625rem]">
-                    {org.projects}
-                  </Badge>
-                )}
+                {org.id === orgId && <Check size={16} className="text-primary" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuGroup>
 
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-foreground/85" onClick={() => setCreateOpen(true)}>
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-dashed border-border text-muted-foreground">
+          <DropdownMenuItem onClick={() => setCreateOpen(true)}>
+            <span className="flex size-8 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground">
               <Plus size={14} />
             </span>
             New organization
@@ -97,12 +94,12 @@ export function OrgSwitcher() {
           <Dialog.Popup className="fixed left-1/2 top-1/2 z-100 w-[calc(100vw-2rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover p-5 shadow-2xl outline-none transition-[transform,opacity] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <Dialog.Title className="text-[0.9375rem] font-semibold">New organization</Dialog.Title>
-                <Dialog.Description className="mt-0.5 text-[0.8125rem] text-muted-foreground">
+                <Dialog.Title className="text-lg font-semibold tracking-tight">New organization</Dialog.Title>
+                <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">
                   Organizations keep projects, members and billing separate.
                 </Dialog.Description>
               </div>
-              <Dialog.Close className="ring-focus -mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+              <Dialog.Close aria-label="Close" className="ring-focus -mr-1 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
                 <X size={16} />
               </Dialog.Close>
             </div>
@@ -117,10 +114,10 @@ export function OrgSwitcher() {
               />
             </div>
             <div className="mt-5 flex justify-end gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setCreateOpen(false)}>
+              <Button variant="secondary" size="lg" onClick={() => setCreateOpen(false)}>
                 Cancel
               </Button>
-              <Button size="sm" disabled={!name.trim()} onClick={createOrg}>
+              <Button size="lg" disabled={!name.trim()} onClick={createOrg}>
                 Create organization
               </Button>
             </div>

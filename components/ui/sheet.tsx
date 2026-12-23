@@ -35,7 +35,7 @@ function SheetContent({ title, subtitle, icon: Icon, footer, className, children
       >
         <div className="flex items-center gap-3 border-b border-border px-5 py-4">
           {Icon && (
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-(--cobalt-100) text-(--cobalt-700)">
               <Icon size={16} />
             </span>
           )}

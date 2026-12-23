@@ -27,7 +27,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-content"
           className={cn(
-            "min-w-40 origin-(--transform-origin) overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-xl outline-none",
+            "min-w-40 origin-(--transform-origin) overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl outline-none",
             "transition-[transform,opacity] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
             className,
           )}
@@ -46,7 +46,7 @@ function DropdownMenuItem({
     <MenuPrimitive.Item
       data-slot="dropdown-item"
       className={cn(
-        "flex cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-[0.8125rem] outline-none select-none",
+        "flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-none select-none",
         "data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         className,
       )}
@@ -73,7 +73,7 @@ function DropdownMenuGroup(props: React.ComponentProps<typeof MenuPrimitive.Grou
 function DropdownMenuLabel({ className, ...props }: React.ComponentProps<typeof MenuPrimitive.GroupLabel>) {
   return (
     <MenuPrimitive.GroupLabel
-      className={cn("px-2.5 py-1.5 text-[0.65625rem] font-semibold uppercase tracking-wider text-muted-foreground/70", className)}
+      className={cn("px-2.5 py-1.5 text-xs text-muted-foreground", className)}
       {...props}
     />
   );

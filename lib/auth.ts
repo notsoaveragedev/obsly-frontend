@@ -1,6 +1,9 @@
 // demo auth — swap for real API calls later
 export const TOKEN_COOKIE = "obsly_token";
 
+// off while the UI is being built, so every page opens without signing in; turn on with the backend
+export const IS_GUARD_ON: boolean = false;
+
 // first screen after signing in
 export const APP_HOME = "/overview";
 

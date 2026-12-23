@@ -25,7 +25,7 @@ export function LiveStatus({ received, onSimulate }: LiveStatusProps) {
 
   return (
     <div className="lg:sticky lg:top-4 lg:self-start">
-      <Card glow className={cn("p-5 transition-colors", received ? "border-ok/30" : "border-primary/20")}>
+      <Card highlight className={cn("p-5 transition-colors", received ? "border-ok/30" : "border-primary/20")}>
         <div className="mb-3 flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
           {received ? <span className="text-ok">Connected</span> : <span className="text-primary">Listening</span>}
           {received ? <Check size={13} className="text-ok" /> : <LiveDot />}

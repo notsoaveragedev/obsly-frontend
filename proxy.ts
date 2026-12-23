@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { APP_HOME, AUTH_ROUTES, TOKEN_COOKIE } from "@/lib/auth";
+import { APP_HOME, AUTH_ROUTES, IS_GUARD_ON, TOKEN_COOKIE } from "@/lib/auth";
 
 // route guard: no token means you only get the auth pages
 export function proxy(req: NextRequest) {
+  if (!IS_GUARD_ON) return NextResponse.next();
+
   const token = req.cookies.get(TOKEN_COOKIE)?.value;
   const { pathname } = req.nextUrl;
   // the landing page is open to everyone

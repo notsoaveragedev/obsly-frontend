@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
 
 const TONE = {
   brand: "var(--brand)",
@@ -76,12 +75,12 @@ export function AreaChart({
       <svg width={w} height={height} className="block max-w-full">
         <defs>
           <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.26" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.1" />
             <stop offset="100%" stopColor={color} stopOpacity="0.01" />
           </linearGradient>
         </defs>
         {gridLines.map((y, i) => (
-          <line key={i} x1={padL} y1={y} x2={w - padR} y2={y} stroke="hsl(var(--grid))" strokeWidth="1" strokeDasharray="3 4" />
+          <line key={i} x1={padL} y1={y} x2={w - padR} y2={y} stroke="hsl(var(--grid))" strokeWidth="1" />
         ))}
         <path d={area} fill={`url(#${fillId})`} />
         <path d={line} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -119,9 +118,7 @@ export function AreaChart({
             {xlabels[hover] ? ` · ${xlabels[hover]}` : ""}
           </div>
           {anomalies.some((a) => a.i === hover) && (
-            <div className="mt-1 flex items-center gap-1 border-t border-border pt-1 text-warn">
-              <Sparkles size={11} /> anomaly
-            </div>
+            <div className="mt-1 border-t border-border pt-1 text-warn">Unusual</div>
           )}
         </div>
       )}

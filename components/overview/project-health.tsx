@@ -1,28 +1,42 @@
-import { Layers } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import Link from "next/link";
 import { SectionTitle } from "@/components/ui/section-title";
-import { LiveDot } from "@/components/live-dot";
-import { PROJECTS } from "@/lib/mock/dashboard";
+import { StatusDot } from "@/components/ui/status-dot";
+import { PROJECTS } from "@/lib/mock/projects";
+import { formatCount, formatPercent } from "@/lib/overview/format";
+import type { ProjectHealth as Health } from "@/lib/overview/summary";
 
-export function ProjectHealth() {
+const HEALTHY_FROM = 99.5;
+
+const platformOf = (name: string) => PROJECTS.find((project) => project.name === name)?.platform;
+
+function describe(events: number) {
+  if (!events) return "no errors";
+  return `${formatCount(events)} ${events === 1 ? "event" : "events"}`;
+}
+
+export function ProjectHealth({ projects }: { projects: Health[] }) {
   return (
-    <div className="space-y-4">
-      <SectionTitle icon={Layers}>Project health</SectionTitle>
-      <Card className="divide-y divide-border">
-        {PROJECTS.map((project) => (
-          <div key={project.id} className="flex items-center gap-3 px-4 py-3">
-            <LiveDot tone={project.status === "healthy" ? "ok" : "warn"} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-mono text-[0.78125rem] font-medium">{project.name}</div>
-              <div className="text-[0.6875rem] text-muted-foreground">{project.platform}</div>
-            </div>
-            <div className="text-right">
-              <div className="font-mono text-[0.8125rem] font-semibold">{project.errors.toLocaleString()}</div>
-              <div className="text-[0.65625rem] text-muted-foreground">errors</div>
-            </div>
-          </div>
-        ))}
-      </Card>
-    </div>
+    <section>
+      <SectionTitle note="Sessions that ended without a crash">Projects</SectionTitle>
+      <ul>
+        {projects.map(({ name, events, crashFree, hasNewCrash }) => {
+          const isHealthy = crashFree >= HEALTHY_FROM && !hasNewCrash;
+          return (
+            <li key={name} className="border-t border-border last:border-b">
+              <Link href={`/projects/${name}`} className="ring-focus group flex items-center gap-3 rounded-lg py-3.5">
+                <StatusDot tone={isHealthy ? "ok" : "warning"} label={isHealthy ? "Healthy" : "Needs attention"} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium underline-offset-4 group-hover:underline">{name}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {platformOf(name)}, {describe(events)}
+                  </span>
+                </span>
+                <span className="text-lg font-semibold tracking-tight tabular-nums">{formatPercent(crashFree, 1)}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

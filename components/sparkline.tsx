@@ -23,14 +23,13 @@ export function Sparkline({
   fill = true,
   strokeW = 1.6,
 }: SparklineProps) {
-  const min = Math.min(...data);
   const max = Math.max(...data);
-  const range = max - min || 1;
+  const range = max || 1;
   const pad = 2;
 
   const points = data.map((v, i) => {
     const x = pad + (i / (data.length - 1)) * (w - pad * 2);
-    const y = pad + (1 - (v - min) / range) * (h - pad * 2);
+    const y = pad + (1 - v / range) * (h - pad * 2);
     return [x, y] as const;
   });
 

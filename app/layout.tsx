@@ -16,11 +16,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Obsly — AI Observability",
+    default: "Obsly: error monitoring that explains itself",
     template: "%s · Obsly",
   },
   description:
-    "AI-native error monitoring. Obsly explains what broke, who it hit, and how to fix it — in plain English.",
+    "AI-native error monitoring. Obsly explains what broke, who it hit and how to fix it, in plain English.",
 };
 
 export default function RootLayout({
@@ -34,10 +34,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn("h-full antialiased font-sans", hankenGrotesk.variable, jetbrainsMono.variable)}
     >
-      <body className="min-h-full flex flex-col">
+      {/* browser extensions add their own attributes to body */}
+      <body suppressHydrationWarning className="min-h-full flex flex-col">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

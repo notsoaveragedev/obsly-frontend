@@ -1,132 +1,113 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
-import type { YearActivity, ActivityCell } from "@/lib/mock/activity";
+import type { ActivityCell, YearActivity } from "@/lib/mock/activity";
 
-const TONE = {
-  danger: "var(--danger)",
-  warn: "var(--warn)",
-  brand: "var(--brand)",
-  ok: "var(--ok)",
-};
-
-const STEPS = [0, 0.16, 0.36, 0.6, 0.85]; // opacity per intensity bucket
+const SHADES = ["bg-muted", "bg-(--cobalt-100)", "bg-(--cobalt-200)", "bg-(--cobalt-400)", "bg-(--chart-lead)"];
+const STEPS = [0, 0.15, 0.35, 0.6];
 const GAP = 3;
+const MIN_CELL = 11;
+const KEYS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
+
+const shadeOf = (count: number, max: number) => SHADES[count ? STEPS.filter((step) => count / max > step).length : 0];
+
+const countIssues = (count: number) => `${count} ${count === 1 ? "issue" : "issues"}`;
 
 type CalendarHeatmapProps = {
   activity: YearActivity;
-  tone?: keyof typeof TONE;
-  onSelect?: (cell: ActivityCell) => void;
+  hrefOf: (day: ActivityCell) => string;
 };
 
-export function CalendarHeatmap({ activity, tone = "danger", onSelect }: CalendarHeatmapProps) {
-  const { weeks, months } = activity;
-  const wrap = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(0);
-  const [active, setActive] = useState<{ cell: ActivityCell; el: HTMLElement } | null>(null);
+// one column per week: hovering reads a day out, a click or the arrow keys pick it
+export function CalendarHeatmap({ activity: { weeks, months }, hrefOf }: CalendarHeatmapProps) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState<ActivityCell | null>(null);
+  const [picked, setPicked] = useState<ActivityCell | null>(null);
 
-  // measure so the calendar fills the card width; cells stay square
+  // small screens start at the latest weeks
   useLayoutEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
-    const measure = () => setW(el.clientWidth);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+    if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
   }, []);
 
-  const color = TONE[tone];
-  const max = Math.max(1, ...weeks.flat().map((c) => c?.count ?? 0));
-  const level = (v: number) => {
-    if (v <= 0) return 0;
-    const r = v / max;
-    if (r < 0.12) return 1;
-    if (r < 0.3) return 2;
-    if (r < 0.6) return 3;
-    return 4;
-  };
-  const cellColor = (v: number) => (v <= 0 ? "hsl(var(--muted))" : `hsl(${color} / ${STEPS[level(v)]})`);
+  const days = weeks.flat().filter((day) => day !== null);
+  const busiest = days.reduce((top, day) => (day.count > top.count ? day : top));
+  const shown = hovered ?? picked;
+  const columns = { gridTemplateColumns: `repeat(${weeks.length}, minmax(${MIN_CELL}px, 1fr))`, gap: GAP };
 
-  // solve cell size from measured width, then clamp to a comfortable range
-  const cols = weeks.length;
-  const raw = w ? (w - (cols - 1) * GAP) / cols : 0;
-  const cs = Math.max(9, Math.min(22, Math.floor(raw)));
-  const colStep = cs + GAP;
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = KEYS[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const from = picked ? days.indexOf(picked) + step : days.length - 1;
+    const next = days[Math.min(days.length - 1, Math.max(0, from))];
+    setPicked(next);
+    e.currentTarget.querySelector(`[data-date="${next.date}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
 
   return (
-    <div ref={wrap} className="w-full overflow-x-auto">
-      {w > 0 && (
-        <div style={{ minWidth: cols * colStep }}>
-          {/* month labels */}
-          <div className="relative mb-1 h-4 font-mono text-[0.625rem] text-muted-foreground/70">
-            {months.map((m, i) => (
-              <span key={i} className="absolute" style={{ left: m.col * colStep }}>
-                {m.label}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex" style={{ gap: GAP }}>
-            {/* week columns */}
-            {weeks.map((column, ci) => (
-              <div key={ci} className="flex flex-col" style={{ gap: GAP }}>
-                {column.map((cell, ri) =>
-                  cell ? (
-                    <div
-                      key={ri}
-                      onMouseEnter={(e) => setActive({ cell, el: e.currentTarget })}
-                      onMouseLeave={() => setActive(null)}
-                      onClick={() => onSelect?.(cell)}
-                      className={cn(
-                        "rounded-[2px] outline-1 outline-transparent transition-[outline] hover:outline-foreground/40",
-                        onSelect && "cursor-pointer",
-                      )}
-                      style={{ width: cs, height: cs, background: cellColor(cell.count) }}
-                    />
-                  ) : (
-                    <div key={ri} style={{ width: cs, height: cs }} />
-                  ),
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* legend */}
-          <div className="mt-3 flex items-center justify-end gap-1.5 text-[0.65625rem] text-muted-foreground/70">
-            <span>Less</span>
-            {STEPS.map((_, i) => (
-              <span
-                key={i}
-                className="size-2.75 rounded-[2px]"
-                style={{ background: i === 0 ? "hsl(var(--muted))" : `hsl(${color} / ${STEPS[i]})` }}
-              />
-            ))}
-            <span>More</span>
-          </div>
+    <div>
+      <div ref={scroller} className="-mx-1 overflow-x-auto p-1">
+        <div className="grid text-xs text-muted-foreground" style={columns}>
+          {months.map(({ label, col }) => (
+            <span key={label} className="row-start-1 mb-1.5 w-0 whitespace-nowrap" style={{ gridColumnStart: col + 1 }}>
+              {label}
+            </span>
+          ))}
         </div>
-      )}
+        <div
+          role="group"
+          tabIndex={0}
+          aria-label="Active issues by day. Use the arrow keys to pick a day."
+          onKeyDown={onKeyDown}
+          onPointerLeave={() => setHovered(null)}
+          className="ring-focus grid rounded-sm"
+          style={columns}
+        >
+          {weeks.map((week, column) => (
+            <div key={column} className="grid" style={{ gap: GAP }}>
+              {week.map((day, row) => (
+                <span
+                  key={row}
+                  data-date={day?.date}
+                  onPointerEnter={() => setHovered(day)}
+                  onClick={() => setPicked(day)}
+                  className={cn(
+                    "aspect-square rounded-[3px]",
+                    day && ["cursor-pointer", shadeOf(day.count, busiest.count)],
+                    day && day === shown && "outline-2 outline-foreground",
+                  )}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
-      {/* single tooltip, anchored to whichever cell is hovered */}
-      <TooltipPrimitive.Provider>
-        <TooltipPrimitive.Root open={!!active}>
-          <TooltipPrimitive.Portal>
-            <TooltipPrimitive.Positioner anchor={active?.el ?? null} side="top" sideOffset={6} className="z-50">
-              <TooltipPrimitive.Popup className="rounded-md border border-border bg-popover px-2.5 py-1.5 text-[0.6875rem] text-popover-foreground shadow-xl">
-                {active && (
-                  <>
-                    <span className="font-semibold text-foreground">{active.cell.count.toLocaleString()}</span>{" "}
-                    {active.cell.count === 1 ? "issue" : "issues"}
-                    <span className="text-muted-foreground"> · {active.cell.label}</span>
-                  </>
-                )}
-              </TooltipPrimitive.Popup>
-            </TooltipPrimitive.Positioner>
-          </TooltipPrimitive.Portal>
-        </TooltipPrimitive.Root>
-      </TooltipPrimitive.Provider>
+      <div className="mt-2 flex min-h-10 flex-wrap items-center justify-between gap-x-4 text-sm text-muted-foreground">
+        <p aria-live="polite">
+          {shown ? (
+            <>
+              <b className="font-semibold text-foreground">{countIssues(shown.count)}</b> on {shown.label}{" "}
+            </>
+          ) : (
+            `The busiest day was ${busiest.label}, with ${countIssues(busiest.count)}`
+          )}
+          {picked && shown === picked && (
+            <Link href={hrefOf(picked)} className="ring-focus ml-2 inline-block rounded-md py-2 font-medium text-primary underline-offset-4 hover:underline">
+              See them
+            </Link>
+          )}
+        </p>
+        <p aria-hidden className="flex items-center gap-1.5">
+          Fewer
+          {SHADES.map((shade) => (
+            <span key={shade} className={cn("size-3 rounded-[3px]", shade)} />
+          ))}
+          More
+        </p>
+      </div>
     </div>
   );
 }

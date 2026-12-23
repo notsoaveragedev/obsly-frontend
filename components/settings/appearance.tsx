@@ -15,8 +15,7 @@ const THEMES = [
 
 // HSL triplets so they slot straight into our token vars
 const ACCENTS = [
-  { value: "violet", hsl: "263 90% 67%" },
-  { value: "blue", hsl: "217 91% 60%" },
+  { value: "cobalt", hsl: "231 73% 50%" },
   { value: "teal", hsl: "172 66% 50%" },
   { value: "amber", hsl: "38 92% 55%" },
   { value: "rose", hsl: "347 89% 65%" },
@@ -24,7 +23,7 @@ const ACCENTS = [
 
 export function Appearance() {
   const { theme, setTheme } = useTheme();
-  const [accent, setAccent] = useState("violet");
+  const [accent, setAccent] = useState("cobalt");
 
   const pickAccent = (a: (typeof ACCENTS)[number]) => {
     setAccent(a.value);

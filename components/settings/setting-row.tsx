@@ -19,7 +19,7 @@ export function SettingRow({ label, hint, children }: SettingRowProps) {
   );
 }
 
-// gradient initials avatar (or an uploaded image) used across members / account / org
+// initials avatar (or an uploaded image) used across members / account / org
 export function Avatar({ initials, tone, size = 28, src }: { initials: string; tone?: string; size?: number; src?: string }) {
   if (src) {
     return (
@@ -33,7 +33,7 @@ export function Avatar({ initials, tone, size = 28, src }: { initials: string; t
     <span
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full font-semibold",
-        tone ?? "bg-linear-to-br from-primary to-purple-500 text-white",
+        tone ?? "bg-(--cobalt-100) text-(--cobalt-700)",
       )}
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { PaintedPanel } from "@/components/painted-panel";
-import "@/app/brand.css";
 import "@/components/auth/auth.css";
 
 // the painting stays put while the pages change on the sheet in front of it

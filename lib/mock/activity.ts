@@ -1,4 +1,7 @@
 // GitHub-style yearly issue-activity calendar, generated deterministically per year
+import { ISSUES } from "@/lib/mock/issues";
+import { NOW } from "@/lib/mock/now";
+import { hoursAgo } from "@/lib/overview/timeline";
 
 export const YEARS = [2026, 2025, 2024];
 
@@ -17,6 +20,16 @@ export type YearActivity = {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const pad = (n: number) => String(n).padStart(2, "0");
+
+const LISTED_DAYS = 7;
+
+// the last week is counted from the issue list itself, so the two agree
+function listedCount(date: Date) {
+  const start = (NOW.getTime() - date.getTime()) / 3_600_000;
+  return ISSUES.filter((issue) => hoursAgo(issue.firstSeen) > start - 24 && hoursAgo(issue.lastSeen) < start).length;
+}
+
+const isListed = (date: Date) => NOW.getTime() - date.getTime() < LISTED_DAYS * 86_400_000;
 
 // deterministic per-year issue counts — weekdays busier, seasonal drift, a few spikes
 function dayCount(year: number, month: number, day: number, weekday: number, rnd: () => number) {
@@ -42,14 +55,15 @@ export function yearActivity(year: number): YearActivity {
   let total = 0;
 
   const first = new Date(year, 0, 1);
-  const last = new Date(year, 11, 31);
+  const lastDay = new Date(year, 11, 31);
+  const last = lastDay < NOW ? lastDay : NOW;
   let col: (ActivityCell | null)[] = Array.from({ length: first.getDay() }, () => null); // lead padding
 
   for (const d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
     const month = d.getMonth();
     const day = d.getDate();
     const weekday = d.getDay();
-    const count = dayCount(year, month, day, weekday, rnd);
+    const count = isListed(d) ? listedCount(d) : dayCount(year, month, day, weekday, rnd);
     total += count;
 
     // the month's first day lands in the column currently being formed
