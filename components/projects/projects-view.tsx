@@ -2,47 +2,78 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ProjectCard } from "@/components/projects/project-card";
+import { useIssues } from "@/components/issues/issues-provider";
 import { NewProjectDialog } from "@/components/projects/new-project-dialog";
-import { toast } from "@/components/ui/toast";
-import { PROJECTS, type Project } from "@/lib/mock/projects";
-import { ORG } from "@/lib/mock/settings";
+import { ProjectPanel } from "@/components/projects/project-panel";
+import { ProjectRow } from "@/components/projects/project-row";
+import { useProjects } from "@/components/projects/projects-provider";
+import { Button } from "@/components/ui/button";
+import { SectionTitle } from "@/components/ui/section-title";
+import { RANGES } from "@/lib/overview/timeline";
+import { getProjectOverview, stateOf, type ProjectState } from "@/lib/projects/health";
+
+const [DAY] = RANGES;
 
 export function ProjectsView() {
-  const [projects, setProjects] = useState<Project[]>(PROJECTS);
-  const [newOpen, setNewOpen] = useState(false);
+  const { projects } = useProjects();
+  const { issues } = useIssues();
+  const [isAdding, setIsAdding] = useState(false);
 
-  const addProject = (p: Project) => {
-    if (projects.some((x) => x.id === p.id)) {
-      toast.warning("Project already exists", `A project named ${p.name} is already being monitored.`);
-      return;
-    }
-    setProjects((xs) => [p, ...xs]);
-    toast.success("Project created", `${p.name} is now capturing errors.`);
-  };
+  const all = projects.map((project) => {
+    const overview = getProjectOverview(issues, project.id, DAY);
+    return { project, overview, state: stateOf(overview) };
+  });
+  const inState = (state: ProjectState) => all.filter((item) => item.state === state);
+  const [waiting, attention, healthy] = [inState("waiting"), inState("attention"), inState("healthy")];
 
   return (
-    <div className="mx-auto max-w-295 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[1.375rem] font-bold tracking-tight">Projects</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {projects.length} projects in {ORG.name}
-          </p>
-        </div>
-        <Button onClick={() => setNewOpen(true)}>
-          <Plus size={14} /> New project
+    <div className="mx-auto max-w-300">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Projects</h1>
+        <Button size="xl" onClick={() => setIsAdding(true)}>
+          <Plus /> New project
         </Button>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p) => (
-          <ProjectCard key={p.id} project={p} />
-        ))}
+      <div className="mt-7 space-y-10">
+        {waiting.length > 0 && (
+          <section>
+            <SectionTitle note="They have keys, but have not sent anything yet">Waiting for a first event</SectionTitle>
+            <ul>
+              {waiting.map(({ project }) => (
+                <ProjectRow key={project.id} project={project} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {attention.length > 0 && (
+          <section>
+            <SectionTitle note="Open errors from the last 24 hours">Needs attention</SectionTitle>
+            <ul className="grid gap-5 lg:grid-cols-2">
+              {attention.map(({ project, overview }) => (
+                <ProjectPanel key={project.id} project={project} overview={overview} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {healthy.length > 0 && (
+          <section>
+            <SectionTitle note="Sessions without a crash, last 24 hours">Running fine</SectionTitle>
+            <ul>
+              {healthy.map(({ project, overview }) => (
+                <ProjectRow key={project.id} project={project} overview={overview} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {!projects.length && (
+          <div className="rounded-xl bg-muted px-5 py-10 text-center">
+            <p className="font-medium">No projects yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">Add a repository to start receiving errors.</p>
+          </div>
+        )}
       </div>
-
-      <NewProjectDialog open={newOpen} onOpenChange={setNewOpen} onCreate={addProject} />
+      <NewProjectDialog open={isAdding} onOpenChange={setIsAdding} />
     </div>
   );
 }

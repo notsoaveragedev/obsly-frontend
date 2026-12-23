@@ -37,10 +37,12 @@ function IssueRow({ activity: { issue, values, events, users } }: { activity: Is
   );
 }
 
-export function TopIssues({ issues }: { issues: IssueActivity[] }) {
+type TopIssuesProps = { issues: IssueActivity[]; project?: string };
+
+export function TopIssues({ issues, project }: TopIssuesProps) {
   const allIssues = (
-    <Link href="/issues" className="ring-focus -my-2 rounded-md py-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
-      All issues
+    <Link href={project ? `/issues?q=is:unresolved+project:${project}` : "/issues"} className="ring-focus -my-2 rounded-md py-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
+      {project ? "All open issues" : "All issues"}
     </Link>
   );
 

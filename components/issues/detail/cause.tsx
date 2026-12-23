@@ -13,7 +13,7 @@ function SuggestedFix({ fix }: { fix: Fix }) {
         <h3 className="min-w-0 truncate text-sm">
           <span className="font-semibold">Suggested fix</span> <span className="ml-1 font-mono text-xs text-muted-foreground">{fix.file}</span>
         </h3>
-        <CopyButton text={fix.lines.join("\n")} label="Copy" className="min-h-9 px-2.5 text-sm" />
+        <CopyButton text={fix.lines.join("\n")} label="Copy" what="suggested fix" className="min-h-9 px-2.5 text-sm" />
       </div>
       <pre tabIndex={0} aria-label="The change" className="ring-focus overflow-x-auto font-mono text-[0.8125rem] leading-8">
         <code className="block w-fit min-w-full">

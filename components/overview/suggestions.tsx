@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SectionTitle } from "@/components/ui/section-title";
 import { SUGGESTIONS } from "@/lib/mock/overview";
+import type { Project } from "@/lib/mock/projects";
 import { cn } from "@/lib/utils";
 
 type SuggestionProps = { suggestion: (typeof SUGGESTIONS)[number]; isMain?: boolean };
@@ -24,12 +25,15 @@ function Suggestion({ suggestion: { title, body, action, href }, isMain }: Sugge
 }
 
 // the first one matters most, so it gets the room
-export function Suggestions() {
+export function Suggestions({ projects }: { projects: Project[] }) {
+  const suggestions = SUGGESTIONS.filter((suggestion) => projects.some(({ id }) => id === suggestion.project));
+  if (!suggestions.length) return null;
+
   return (
     <section>
       <SectionTitle note="Smaller things Obsly noticed this week">Worth a look</SectionTitle>
       <ul className="grid gap-x-12 max-md:divide-y max-md:divide-border max-md:overflow-hidden max-md:rounded-2xl max-md:bg-muted md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        {SUGGESTIONS.map((suggestion, i) => (
+        {suggestions.map((suggestion, i) => (
           <Suggestion key={suggestion.title} suggestion={suggestion} isMain={i === 0} />
         ))}
       </ul>

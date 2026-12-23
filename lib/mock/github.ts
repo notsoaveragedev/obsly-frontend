@@ -17,6 +17,6 @@ export const IMPORTABLE_REPOS: Repo[] = [
   { full: "acme/marketing-site", language: "Next.js", private: false, pushedAgo: "2h ago" },
   { full: "acme/admin-portal", language: "React", private: true, pushedAgo: "1d ago" },
   { full: "acme/data-pipeline", language: "Node", private: true, pushedAgo: "3d ago" },
-  { full: "acme/design-system", language: "TypeScript", private: false, pushedAgo: "5d ago" },
-  { full: "acme/notifications-svc", language: "Go", private: true, pushedAgo: "1w ago" },
+  { full: "acme/design-system", language: "React", private: false, pushedAgo: "5d ago" },
+  { full: "acme/notifications-svc", language: "Node", private: true, pushedAgo: "1w ago" },
 ];

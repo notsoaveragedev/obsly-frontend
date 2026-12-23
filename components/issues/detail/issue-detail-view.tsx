@@ -6,6 +6,7 @@ import { AskPanel } from "@/components/issues/detail/ask-panel";
 import { Cause } from "@/components/issues/detail/cause";
 import { DetailHeader } from "@/components/issues/detail/detail-header";
 import { Explanation } from "@/components/issues/detail/explanation";
+import { IssueMissing } from "@/components/issues/detail/issue-missing";
 import { LeadUp } from "@/components/issues/detail/lead-up";
 import { Reach } from "@/components/issues/detail/reach";
 import { SideRail } from "@/components/issues/detail/side-rail";
@@ -16,8 +17,9 @@ import { ISSUE_DETAILS } from "@/lib/mock/issue-details";
 export function IssueDetailView({ id }: { id: string }) {
   const { issues } = useIssues();
   const [isAsking, setIsAsking] = useState(false);
-  const issue = issues.find((item) => item.id === id)!;
+  const issue = issues.find((item) => item.id === id);
   const detail = ISSUE_DETAILS[id];
+  if (!issue) return <IssueMissing />;
 
   return (
     <div className="mx-auto max-w-300">

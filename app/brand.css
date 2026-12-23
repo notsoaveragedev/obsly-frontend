@@ -30,6 +30,9 @@
   /* the frame around the app's page */
   --shell: #f7f7f4;
 
+  /* logo mark: follows the text colour on light surfaces */
+  --logo-mark: currentColor;
+
   /* charts: the one thing to look at, and everything else */
   --chart-lead: #1a2fa8;
   --chart-rest: #93a6fa;
@@ -84,6 +87,9 @@
   --resolved: #45c3a1;
 
   --shell: #0a0a0c;
+
+  /* logo mark: a saturated cobalt next to a white wordmark, not the pastel primary */
+  --logo-mark: #6d86f5;
 
   --chart-lead: #b4c4ff;
   --chart-rest: #4a63cf;

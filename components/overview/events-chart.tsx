@@ -19,7 +19,7 @@ export function EventsChart({ overview, filters }: EventsChartProps) {
   const { range, environment, release } = filters;
   const { totals, lead, events, eventsBefore } = overview;
 
-  const hasRelease = releasesIn(environment).includes(LATEST_RELEASE.name) && (release === ALL || release === LATEST_RELEASE.name);
+  const hasRelease = events > 0 && releasesIn(environment).includes(LATEST_RELEASE.name) && (release === ALL || release === LATEST_RELEASE.name);
   const note =
     range.value === "24h" && release === ALL ? `${formatCount(events)} events, ${formatCount(eventsBefore)} the day before` : `${formatCount(events)} events`;
 

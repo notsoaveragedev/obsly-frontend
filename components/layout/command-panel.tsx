@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bug, CornerDownLeft, MessageCircleQuestion, Search, type LucideIcon } from "lucide-react";
+import { Bug, CornerDownLeft, FolderKanban, MessageCircleQuestion, Search, type LucideIcon } from "lucide-react";
 import { useIssues } from "@/components/issues/issues-provider";
 import { CommandAnswer, type AnswerState } from "@/components/layout/command-answer";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
+import { useProjects } from "@/components/projects/projects-provider";
 import { Kbd } from "@/components/ui/kbd";
 import { ANSWERS } from "@/lib/mock/assistant";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ const THINKING_MS = 700;
 export function CommandPanel({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const { issues } = useIssues();
+  const { projects } = useProjects();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [answer, setAnswer] = useState<AnswerState>({ phase: "idle" });
@@ -53,7 +55,10 @@ export function CommandPanel({ onClose }: { onClose: () => void }) {
   };
 
   const matches = (text: string) => text.toLowerCase().includes(query.trim().toLowerCase());
-  const questions = ANSWERS.map((item) => item.question).filter(matches);
+  const exists = (id: string) => projects.some((project) => project.id === id);
+  const questions = ANSWERS.filter((item) => item.projects.every(exists))
+    .map((item) => item.question)
+    .filter(matches);
 
   const options: Option[] = [
     ...questions.map((question) => ({
@@ -67,6 +72,13 @@ export function CommandPanel({ onClose }: { onClose: () => void }) {
       label,
       icon,
       run: () => go(href),
+    })),
+    ...projects.filter(({ name }) => query && matches(name)).map(({ id, name, platform }) => ({
+      group: "Projects",
+      label: name,
+      detail: platform,
+      icon: FolderKanban,
+      run: () => go(`/projects/${id}`),
     })),
     ...issues.filter(({ id, title }) => query && matches(`${id} ${title}`)).map(({ id, type }) => ({
       group: "Issues",

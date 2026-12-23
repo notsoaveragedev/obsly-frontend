@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { ChevronsUpDown, Plus, Check, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronsUpDown, Plus, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -12,8 +11,10 @@ import {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { useProjects } from "@/components/projects/projects-provider";
 import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input-field";
+import { Modal } from "@/components/ui/modal";
 import { toast } from "@/components/ui/toast";
 import { ORGS, type Org } from "@/lib/mock/orgs";
 
@@ -29,10 +30,14 @@ function OrgMark({ initial }: { initial: string }) {
 const countOf = (projects: number) => `${projects} ${projects === 1 ? "project" : "projects"}`;
 
 export function OrgSwitcher() {
-  const [orgs, setOrgs] = useState<Org[]>(ORGS);
+  const { projects } = useProjects();
+  const [savedOrgs, setOrgs] = useState<Org[]>(ORGS);
   const [orgId, setOrgId] = useState(ORGS[0].id);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("");
+  const nameInput = useRef<HTMLInputElement>(null);
+  // the sample projects belong to the first organization
+  const orgs = savedOrgs.map((org) => (org.id === ORGS[0].id ? { ...org, projects: projects.length } : org));
   const current = orgs.find((o) => o.id === orgId) ?? orgs[0];
 
   const createOrg = () => {
@@ -88,42 +93,24 @@ export function OrgSwitcher() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog.Root open={createOpen} onOpenChange={setCreateOpen}>
-        <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-90 bg-black/55 backdrop-blur-[2px] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-          <Dialog.Popup className="fixed left-1/2 top-1/2 z-100 w-[calc(100vw-2rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover p-5 shadow-2xl outline-none transition-[transform,opacity] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <Dialog.Title className="text-lg font-semibold tracking-tight">New organization</Dialog.Title>
-                <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">
-                  Organizations keep projects, members and billing separate.
-                </Dialog.Description>
-              </div>
-              <Dialog.Close aria-label="Close" className="ring-focus -mr-1 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
-                <X size={16} />
-              </Dialog.Close>
-            </div>
-            <div className="mt-4">
-              <InputField
-                label="Organization name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Acme Inc"
-                autoFocus
-                onKeyDown={(e) => e.key === "Enter" && createOrg()}
-              />
-            </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <Button variant="secondary" size="lg" onClick={() => setCreateOpen(false)}>
-                Cancel
-              </Button>
-              <Button size="lg" disabled={!name.trim()} onClick={createOrg}>
-                Create organization
-              </Button>
-            </div>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <Modal open={createOpen} onOpenChange={setCreateOpen} title="New organization" description="Organizations keep projects, members and billing separate." focusFirst={nameInput}>
+        <InputField
+          ref={nameInput}
+          label="Organization name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Acme Inc"
+          onKeyDown={(e) => e.key === "Enter" && createOrg()}
+        />
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="secondary" size="xl" onClick={() => setCreateOpen(false)}>
+            Cancel
+          </Button>
+          <Button size="xl" disabled={!name.trim()} onClick={createOrg}>
+            Create organization
+          </Button>
+        </div>
+      </Modal>
     </>
   );
 }

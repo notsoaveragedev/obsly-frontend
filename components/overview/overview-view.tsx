@@ -10,13 +10,15 @@ import { StatBand } from "@/components/overview/stat-band";
 import { Suggestions } from "@/components/overview/suggestions";
 import { TopIssues } from "@/components/overview/top-issues";
 import { useIssues } from "@/components/issues/issues-provider";
+import { useProjects } from "@/components/projects/projects-provider";
 import { ALL, getOverview, type Filters } from "@/lib/overview/summary";
 import { RANGES } from "@/lib/overview/timeline";
 
 export function OverviewView() {
   const { issues } = useIssues();
+  const { projects } = useProjects();
   const [filters, setFilters] = useState<Filters>({ range: RANGES[0], environment: ALL, release: ALL });
-  const overview = useMemo(() => getOverview(issues, filters), [issues, filters]);
+  const overview = useMemo(() => getOverview(issues, filters, projects.map(({ id }) => id)), [issues, filters, projects]);
 
   return (
     <div className="mx-auto max-w-300">
@@ -32,10 +34,10 @@ export function OverviewView() {
         </div>
         <div className="grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
           <EventsChart overview={overview} filters={filters} />
-          <ProjectHealth projects={overview.projects} />
+          <ProjectHealth health={overview.projects} projects={projects} />
         </div>
         <TopIssues issues={overview.open} />
-        <Suggestions />
+        <Suggestions projects={projects} />
         <IssueFrequency />
       </div>
     </div>

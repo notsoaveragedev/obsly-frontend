@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Button } from "@/components/ui/button";
 
@@ -29,6 +29,7 @@ export function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   const [text, setText] = useState("");
+  const input = useRef<HTMLInputElement>(null);
 
   // reset the type-to-confirm field whenever the dialog closes
   const handleOpenChange = (next: boolean) => {
@@ -47,7 +48,10 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fixed inset-0 z-90 bg-black/55 backdrop-blur-[2px] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <AlertDialog.Popup className="fixed left-1/2 top-1/2 z-100 w-[calc(100vw-2rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-popover p-5 shadow-2xl outline-none transition-[transform,opacity] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+        <AlertDialog.Popup
+          initialFocus={() => input.current ?? true}
+          className="fixed left-1/2 top-1/2 z-100 w-[calc(100vw-2rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-popover p-5 sm:p-6 shadow-2xl outline-none transition-[transform,opacity] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
+        >
           <AlertDialog.Title className="text-lg font-semibold tracking-tight">{title}</AlertDialog.Title>
           {description && (
             <AlertDialog.Description className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -57,24 +61,27 @@ export function ConfirmDialog({
 
           {requireText && (
             <div className="mt-4">
-              <div className="mb-1.5 text-[0.75rem] text-muted-foreground">
-                Type <span className="font-mono font-semibold text-foreground">{requireText}</span> to confirm
-              </div>
+              <label htmlFor="confirm-text" className="mb-1.5 block text-sm text-muted-foreground">
+                Type <span className="font-mono font-medium text-foreground">{requireText}</span> to confirm
+              </label>
               <input
+                ref={input}
+                id="confirm-text"
+                autoComplete="off"
+                spellCheck={false}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && confirm()}
-                autoFocus
-                className="h-9 w-full rounded-md border border-border bg-card px-3 font-mono text-[0.8125rem] outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-ring/30"
+                className="h-11 w-full rounded-xl border border-border bg-background px-3.5 font-mono text-base outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 sm:text-sm"
               />
             </div>
           )}
 
           <div className="mt-5 flex justify-end gap-2">
-            <Button variant="secondary" size="lg" onClick={() => handleOpenChange(false)}>
+            <Button variant="secondary" size="xl" onClick={() => handleOpenChange(false)}>
               {cancelLabel}
             </Button>
-            <Button variant={destructive ? "destructive" : "default"} size="lg" disabled={blocked} onClick={confirm}>
+            <Button variant={destructive ? "destructive" : "default"} size="xl" disabled={blocked} onClick={confirm}>
               {confirmLabel}
             </Button>
           </div>

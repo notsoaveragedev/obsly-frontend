@@ -55,18 +55,21 @@ export const CALM_BRIEF: Brief = {
 // smaller things Obsly noticed, each with one next step
 export const SUGGESTIONS = [
   {
+    project: "checkout-api",
     title: "checkout-api is getting slower",
     body: "A typical slow request (p95) took 610 ms three days ago and takes 842 ms now. The database is running out of free connections.",
     action: "See the timings",
     href: "/metrics",
   },
   {
+    project: "checkout-api",
     title: "Most of OBS-4815 is not a bug",
     body: "Checkout reports ordinary declined cards as crashes. Returning them as a result would quiet the noise.",
     action: "See the suggested fix",
     href: "/issues/OBS-4815",
   },
   {
+    project: "checkout-api",
     title: "OBS-4711 has stayed quiet",
     body: "The RangeError has not come back since the 2.13.4 fix two days ago.",
     action: "Check the fix",

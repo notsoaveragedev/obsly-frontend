@@ -8,7 +8,9 @@ export type Filters = { range: Range; environment: string; release: string };
 
 export type IssueActivity = { issue: Issue; values: number[]; events: number; before: number; users: number };
 
-export type ProjectHealth = { name: string; events: number; crashFree: number; hasNewCrash: boolean };
+export type ProjectHealth = { name: string; events: number; crashFree: number; hasOpenError: boolean };
+
+export const isHealthy = ({ hasOpenError }: ProjectHealth) => !hasOpenError;
 
 // some people run into more than one issue and must only count once
 const COUNTED_ONCE = 0.85;
@@ -34,8 +36,11 @@ function crashFreeRate(activity: IssueActivity[], traffic: Traffic[], hours: num
   return (1 - crashes / sessions) * 100;
 }
 
-const isNewCrash = ({ issue }: IssueActivity) =>
-  !issue.handled && issue.status === "unresolved" && (hoursAgo(issue.firstSeen) < 24 || Boolean(issue.quiet));
+const isOpenError = ({ issue }: IssueActivity) => issue.level === "error" && issue.status === "unresolved";
+
+// a crash matters more than an error the app caught, and any error more than a warning
+const findLead = (open: IssueActivity[]) =>
+  open.find((item) => isOpenError(item) && !item.issue.handled) ?? open.find(isOpenError) ?? open.at(0);
 
 function projectHealth(activity: IssueActivity[], traffic: Traffic[], hours: number): ProjectHealth[] {
   return unique(traffic.map((row) => row.project)).map((name) => {
@@ -45,7 +50,7 @@ function projectHealth(activity: IssueActivity[], traffic: Traffic[], hours: num
       name,
       events: sum(own.map(({ events }) => events)),
       crashFree: crashFreeRate(own, ownTraffic, hours),
-      hasNewCrash: own.some(isNewCrash),
+      hasOpenError: own.some(isOpenError),
     };
   });
 }
@@ -56,14 +61,14 @@ function countUsers([first, ...others]: IssueActivity[]) {
 }
 
 // every number on the overview comes from here, so they always agree with each other
-export function getOverview(issues: Issue[], { range, environment, release }: Filters) {
+export function getOverview(issues: Issue[], { range, environment, release }: Filters, projects: string[]) {
   const picked = RELEASES.find(({ name }) => name === release);
   const window = picked ?? { fromHoursAgo: Infinity, toHoursAgo: 0 };
   const isIncluded = (env: string) => matches(environment, env) && (!picked || picked.environment === env);
 
   // a release only had traffic while it was running
   const hours = Math.min(rangeHours(range), window.fromHoursAgo) - window.toHoursAgo;
-  const traffic = TRAFFIC.filter((row) => isIncluded(row.environment));
+  const traffic = TRAFFIC.filter((row) => projects.includes(row.project) && isIncluded(row.environment));
   const activity = issues.filter((issue) => isIncluded(issue.env))
     .map((issue) => toActivity(issue, range, window))
     .sort((a, b) => b.events - a.events);
@@ -74,8 +79,7 @@ export function getOverview(issues: Issue[], { range, environment, release }: Fi
 
   return {
     open,
-    // a real error matters more than a warning with more events
-    lead: open.find(({ issue }) => issue.level === "error") ?? open.at(0),
+    lead: findLead(open),
     fresh: open.filter(({ issue }) => hoursAgo(issue.firstSeen) < rangeHours(range)),
     returned: open.filter(({ issue }) => issue.quiet && issue.quiet.toHoursAgo > window.toHoursAgo),
     resolved: activity.filter(({ issue }) => issue.status === "resolved"),

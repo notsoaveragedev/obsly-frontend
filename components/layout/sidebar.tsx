@@ -8,7 +8,7 @@ import { APP_HOME } from "@/lib/auth";
 export function Sidebar() {
   return (
     <aside className="hidden w-62 shrink-0 flex-col px-3 pt-4 pb-4 lg:flex">
-      <Link href={APP_HOME} aria-label="Obsly, go to overview" className="ring-focus ml-1.5 self-start rounded-md text-primary">
+      <Link href={APP_HOME} aria-label="Obsly, go to overview" className="ring-focus ml-1.5 self-start rounded-md text-primary dark:text-foreground">
         <Logo />
       </Link>
       <div className="mt-5 mb-4">

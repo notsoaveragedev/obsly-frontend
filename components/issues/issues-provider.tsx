@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useState } from "react";
+import { useProjects } from "@/components/projects/projects-provider";
 import { ISSUES, type Issue } from "@/lib/mock/issues";
 
 type IssuePatch = Partial<Pick<Issue, "status" | "statusNote" | "assignee">>;
@@ -26,7 +27,10 @@ const pick = ({ status, statusNote, assignee }: Issue, patch: IssuePatch): Issue
 
 // one list for the whole app, so resolving an issue changes it on every page
 export function IssuesProvider({ children }: { children: React.ReactNode }) {
-  const [issues, setIssues] = useState(ISSUES);
+  const { projects } = useProjects();
+  const [allIssues, setIssues] = useState(ISSUES);
+  // a deleted project takes its issues with it
+  const issues = allIssues.filter((issue) => projects.some((project) => project.id === issue.project));
   const [listHref, setListHref] = useState("/issues");
   const [log, setLog] = useState<LogEntry[]>([]);
 

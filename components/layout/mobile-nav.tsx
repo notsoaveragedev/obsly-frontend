@@ -24,7 +24,7 @@ export function MobileNav() {
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/40 transition-opacity duration-250 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto rounded-r-3xl bg-shell p-4 outline-none transition-transform duration-300 ease-(--ease-out) data-ending-style:-translate-x-full data-starting-style:-translate-x-full motion-reduce:transition-none">
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
-          <div className="flex items-center justify-between text-primary">
+          <div className="flex items-center justify-between text-primary dark:text-foreground">
             <Logo />
             <Dialog.Close aria-label="Close menu" className={ICON_BUTTON}>
               <X size={20} />

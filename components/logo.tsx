@@ -18,10 +18,8 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
   const s = SIZES[size];
   return (
     <span className={cn("inline-flex items-center gap-1", className)}>
-      <span
-        className={cn("flex items-center justify-center", s.box)}
-      >
-        <Bug size={s.icon} />
+      <span className={cn("flex items-center justify-center text-(--logo-mark)", s.box)}>
+        <Bug size={s.icon} strokeWidth={2.25} />
       </span>
       {showText && (
         <span

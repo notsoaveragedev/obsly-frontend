@@ -101,7 +101,7 @@ export function BarPlot({ label, range, totals, lead, mark, isNarrow, className 
           ))}
         </div>
 
-        {!sum(totals) && <p className="absolute inset-0 grid place-content-center text-sm text-muted-foreground">No errors in this period</p>}
+        {!sum(totals) && <p className="absolute inset-0 grid place-content-center text-sm text-muted-foreground"><span className="bg-background px-3">No errors in this period</span></p>}
 
         {active !== null && (
           <div

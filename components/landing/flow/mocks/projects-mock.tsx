@@ -1,6 +1,10 @@
 import { GitBranch } from "lucide-react";
+import { ISSUES } from "@/lib/mock/issues";
 import { PROJECTS } from "@/lib/mock/projects";
 import { MEMBERS } from "@/lib/mock/settings";
+import { formatCount, formatPercent } from "@/lib/overview/format";
+import { RANGES } from "@/lib/overview/timeline";
+import { getProjectOverview, stateOf } from "@/lib/projects/health";
 import { cn } from "@/lib/utils";
 import { AppShell } from "../ui/app-shell";
 import { Panel } from "../ui/panel";
@@ -9,11 +13,12 @@ import { Tag } from "../ui/tag";
 const STOREFRONT = PROJECTS[0];
 
 function ProjectCard({ project }: { project: (typeof PROJECTS)[number] }) {
+  const overview = getProjectOverview(ISSUES, project.id, RANGES[0]);
   return (
     <div className="rounded-xl border border-(--line) p-5">
       <p className="flex items-center gap-2 font-medium">
         {project.name}
-        <span className={cn("size-2 rounded-full", project.status === "healthy" ? "bg-(--resolved)" : "bg-(--warning)")} />
+        <span className={cn("size-2 rounded-full", stateOf(overview) === "healthy" ? "bg-(--resolved)" : "bg-(--warning)")} />
         <Tag className="ml-auto">{project.platform}</Tag>
       </p>
       <p className="mt-2 flex items-center gap-1.5 font-mono text-xs text-(--ink-soft)">
@@ -21,10 +26,10 @@ function ProjectCard({ project }: { project: (typeof PROJECTS)[number] }) {
       </p>
       <div className="mt-6 grid grid-cols-2 border-t border-(--line) pt-4">
         <p className="font-mono text-lg">
-          {project.events24h} <span className="font-sans text-xs text-(--ink-soft)">events today</span>
+          {formatCount(overview.events)} <span className="font-sans text-xs text-(--ink-soft)">events today</span>
         </p>
         <p className="font-mono text-lg">
-          {project.errorRate} <span className="font-sans text-xs text-(--ink-soft)">error rate</span>
+          {formatPercent(overview.errorRate, 2)} <span className="font-sans text-xs text-(--ink-soft)">error rate</span>
         </p>
       </div>
     </div>

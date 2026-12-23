@@ -55,7 +55,7 @@ export function StackTrace({ title, stack }: { title: string; stack: StackFrame[
 
   return (
     <section>
-      <SectionTitle note="Your code first, with the line that failed" action={<CopyButton text={text} label="Copy" className="min-h-9 px-2.5 text-sm" />}>
+      <SectionTitle note="Your code first, with the line that failed" action={<CopyButton text={text} label="Copy" what="stack trace" className="min-h-9 px-2.5 text-sm" />}>
         Stack trace
       </SectionTitle>
       <div className="overflow-hidden rounded-xl border border-border">
