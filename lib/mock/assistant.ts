@@ -24,6 +24,6 @@ export const ANSWERS: Answer[] = [
     question: "Is checkout-api getting slower?",
     projects: ["checkout-api"],
     text: "Yes. Its p95 is 842 ms now, up from 610 ms three days ago, because the database is running out of free connections.",
-    link: { label: "See the timings", href: "/metrics" },
+    link: { label: "See the timings", href: "/metrics?metric=response-time" },
   },
 ];

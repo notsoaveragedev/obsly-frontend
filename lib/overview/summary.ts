@@ -1,6 +1,6 @@
 import type { Issue } from "@/lib/mock/issues";
 import { RELEASES, TRAFFIC, type Traffic } from "@/lib/mock/overview";
-import { hoursAgo, rangeHours, sum, timeline, type Range, type Window } from "./timeline";
+import { ALL_TIME, hoursAgo, rangeHours, sum, timeline, type Range, type Window } from "./timeline";
 
 export const ALL = "all";
 
@@ -63,7 +63,7 @@ function countUsers([first, ...others]: IssueActivity[]) {
 // every number on the overview comes from here, so they always agree with each other
 export function getOverview(issues: Issue[], { range, environment, release }: Filters, projects: string[]) {
   const picked = RELEASES.find(({ name }) => name === release);
-  const window = picked ?? { fromHoursAgo: Infinity, toHoursAgo: 0 };
+  const window = picked ?? ALL_TIME;
   const isIncluded = (env: string) => matches(environment, env) && (!picked || picked.environment === env);
 
   // a release only had traffic while it was running

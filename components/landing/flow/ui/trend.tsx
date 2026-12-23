@@ -1,4 +1,4 @@
-import { linePath } from "@/lib/landing/chart";
+import { linePath } from "@/lib/chart";
 
 const SIZE = { w: 92, h: 26 };
 

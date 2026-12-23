@@ -2,16 +2,13 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { HeatScale, shadeOf } from "@/components/ui/heat-scale";
 import { cn } from "@/lib/utils";
 import type { ActivityCell, YearActivity } from "@/lib/mock/activity";
 
-const SHADES = ["bg-muted", "bg-(--cobalt-100)", "bg-(--cobalt-200)", "bg-(--cobalt-400)", "bg-(--chart-lead)"];
-const STEPS = [0, 0.15, 0.35, 0.6];
 const GAP = 3;
 const MIN_CELL = 11;
 const KEYS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
-
-const shadeOf = (count: number, max: number) => SHADES[count ? STEPS.filter((step) => count / max > step).length : 0];
 
 const countIssues = (count: number) => `${count} ${count === 1 ? "issue" : "issues"}`;
 
@@ -100,13 +97,7 @@ export function CalendarHeatmap({ activity: { weeks, months }, hrefOf }: Calenda
             </Link>
           )}
         </p>
-        <p aria-hidden className="flex items-center gap-1.5">
-          Fewer
-          {SHADES.map((shade) => (
-            <span key={shade} className={cn("size-3 rounded-[3px]", shade)} />
-          ))}
-          More
-        </p>
+        <HeatScale />
       </div>
     </div>
   );

@@ -59,7 +59,7 @@ export const SUGGESTIONS = [
     title: "checkout-api is getting slower",
     body: "A typical slow request (p95) took 610 ms three days ago and takes 842 ms now. The database is running out of free connections.",
     action: "See the timings",
-    href: "/metrics",
+    href: "/metrics?metric=response-time",
   },
   {
     project: "checkout-api",

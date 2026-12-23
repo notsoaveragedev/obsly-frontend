@@ -1,4 +1,5 @@
-import { BarPlot, PlotRow } from "@/components/ui/bar-plot";
+import { BarPlot } from "@/components/ui/bar-plot";
+import { PlotRow } from "@/components/ui/plot-frame";
 import { SectionTitle } from "@/components/ui/section-title";
 import { LATEST_RELEASE } from "@/lib/mock/overview";
 import { formatCount } from "@/lib/overview/format";
@@ -45,8 +46,8 @@ export function EventsChart({ overview, filters }: EventsChartProps) {
         >
           {(i) => (
             <>
-              {lead && <PlotRow label={lead.issue.id} value={lead.values[i]} />}
-              <PlotRow label="All events" value={totals[i]} />
+              {lead && <PlotRow label={lead.issue.id} value={formatCount(lead.values[i])} />}
+              <PlotRow label="All events" value={formatCount(totals[i])} />
             </>
           )}
         </BarPlot>

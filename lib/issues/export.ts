@@ -1,3 +1,4 @@
+import { download } from "@/lib/download";
 import type { Issue } from "@/lib/mock/issues";
 
 const COLUMNS = ["id", "title", "status", "level", "project", "env", "release", "events", "users", "firstSeen", "lastSeen", "assignee"] as const;
@@ -20,10 +21,6 @@ export type ExportFormat = "csv" | "json";
 
 export function downloadIssues(issues: Issue[], format: ExportFormat) {
   const text = format === "csv" ? toCsv(issues) : toJson(issues);
-  const url = URL.createObjectURL(new Blob([text], { type: format === "csv" ? "text/csv" : "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${issues.length === 1 ? issues[0].id : "obsly-issues"}.${format}`;
-  link.click();
-  URL.revokeObjectURL(url);
+  const name = issues.length === 1 ? issues[0].id : "obsly-issues";
+  download(`${name}.${format}`, text, format === "csv" ? "text/csv" : "application/json");
 }

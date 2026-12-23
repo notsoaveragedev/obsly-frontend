@@ -2,7 +2,8 @@
 
 import { useIssueActions } from "@/components/issues/use-issue-actions";
 import { Avatar } from "@/components/ui/avatar";
-import { BarPlot, PlotRow } from "@/components/ui/bar-plot";
+import { BarPlot } from "@/components/ui/bar-plot";
+import { PlotRow } from "@/components/ui/plot-frame";
 import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { Commit, IssueDetail } from "@/lib/mock/issue-details/types";
@@ -35,7 +36,7 @@ function EventsOverTime({ issue }: { issue: Issue }) {
           isNarrow
           className="h-36"
         >
-          {(i) => <PlotRow label="Events" value={values[i]} />}
+          {(i) => <PlotRow label="Events" value={formatCount(values[i])} />}
         </BarPlot>
       </div>
     </section>

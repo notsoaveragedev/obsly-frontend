@@ -1,165 +1,109 @@
 "use client";
 
 import { useState } from "react";
-import { Globe, RefreshCw, Clock, TrendingUp, Dot, Sparkles, X } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { SectionTitle } from "@/components/ui/section-title";
-import { Button } from "@/components/ui/button";
-import { Segmented } from "@/components/ui/segmented";
-import { SearchInput } from "@/components/ui/search-input";
-import { StreamText } from "@/components/ui/stream-text";
+import { Clock, FolderKanban } from "lucide-react";
+import { useIssues } from "@/components/issues/issues-provider";
+import { Breakdown } from "@/components/metrics/breakdown";
+import { HourHeatmap } from "@/components/metrics/hour-heatmap";
+import { MetricChart } from "@/components/metrics/metric-chart";
+import { MetricList } from "@/components/metrics/metric-list";
+import { Movement } from "@/components/metrics/movement";
+import { ReleaseHealth } from "@/components/metrics/release-health";
+import { useProjects } from "@/components/projects/projects-provider";
 import { MenuPicker } from "@/components/ui/menu-picker";
-import { LiveDot } from "@/components/live-dot";
-import { cn } from "@/lib/utils";
-import { COUNTERS, GAUGES, TIMINGS, TAG_FILTERS, type Metric } from "@/lib/mock/metrics";
-import { MetricCard } from "@/components/metrics/metric-card";
-import { ExplainSheet } from "@/components/metrics/explain-sheet";
+import { explain } from "@/lib/metrics/explain";
+import { errorsByHour } from "@/lib/metrics/hours";
+import { getMetrics, type MetricId } from "@/lib/metrics/metrics";
+import { getReleases } from "@/lib/metrics/releases";
+import { findUnusual } from "@/lib/metrics/unusual";
+import { LATEST_RELEASE } from "@/lib/mock/overview";
+import type { Percentile } from "@/lib/mock/signals";
+import { ALL } from "@/lib/overview/summary";
+import { RANGES } from "@/lib/overview/timeline";
+import { environmentsOf } from "@/lib/projects/health";
 
-const RANGES = [
-  { value: "1h", label: "1h" },
-  { value: "24h", label: "24h" },
-  { value: "7d", label: "7d" },
-  { value: "30d", label: "30d" },
-];
+export function MetricsView({ startWith }: { startWith?: string }) {
+  const { issues: allIssues } = useIssues();
+  const { projects } = useProjects();
+  const [range, setRange] = useState(RANGES[0]);
+  const [project, setProject] = useState(ALL);
+  const [selected, setSelected] = useState(startWith);
+  const [percentile, setPercentile] = useState<Percentile>("p95");
 
-const ENVS = [
-  { value: "production", label: "Production" },
-  { value: "staging", label: "Staging" },
-  { value: "all", label: "All envs" },
-];
+  // a project that never sent anything has nothing to measure
+  const measured = projects.map(({ id }) => id).filter((id) => environmentsOf(id).length > 0);
+  const chosen = project === ALL ? measured : [project];
+  const issues = allIssues.filter((issue) => chosen.includes(issue.project));
 
-const INSIGHT =
-  "`checkout.latency` **spiked 3.2×** at 14:05 — correlated with an error spike on **/checkout** and a growing `queue.depth`. Likely DB pool saturation.";
+  if (!measured.length) {
+    return (
+      <div className="mx-auto max-w-300">
+        <h1 className="text-3xl font-semibold tracking-tight">Metrics</h1>
+        <div className="mt-7 rounded-xl bg-muted px-5 py-10 text-center">
+          <p className="font-medium">Nothing to measure yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Charts appear once a project sends its first event.</p>
+        </div>
+      </div>
+    );
+  }
 
-export function MetricsView() {
-  const [range, setRange] = useState("24h");
-  const [env, setEnv] = useState("production");
-  const [live, setLive] = useState(true);
-  const [query, setQuery] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
-  const [explain, setExplain] = useState<Metric | null>(null);
-  const [stripOpen, setStripOpen] = useState(true);
-  const [replay, setReplay] = useState(0);
-
-  const toggleTag = (key: string) => setTags((t) => (t.includes(key) ? t.filter((x) => x !== key) : [...t, key]));
-  const match = (m: Metric) =>
-    m.name.toLowerCase().includes(query.toLowerCase()) && tags.every((t) => m.tags.includes(t));
-
-  const sections = [
-    { title: "Timings", icon: Clock, items: TIMINGS.filter(match) },
-    { title: "Counters", icon: TrendingUp, items: COUNTERS.filter(match) },
-    { title: "Gauges", icon: Dot, items: GAUGES.filter(match) },
-  ];
-  const empty = sections.every((s) => s.items.length === 0);
+  const metrics = getMetrics({ issues, projects: chosen, range, percentile });
+  const metric = metrics.find(({ id }) => id === selected) ?? metrics[0];
+  const unusual = findUnusual(metric);
+  const releases = getReleases(issues, range, chosen);
 
   return (
-    <div className="mx-auto max-w-295 space-y-5">
-      {/* header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[1.375rem] font-bold tracking-tight">Metrics</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Custom time-series · {env} · last {range}
-          </p>
+    <div className="mx-auto max-w-300">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Metrics</h1>
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+          <MenuPicker
+            label="Time range"
+            icon={Clock}
+            value={range.value}
+            onChange={(value) => setRange(RANGES.find((item) => item.value === value) ?? RANGES[0])}
+            options={RANGES}
+          />
+          <MenuPicker
+            label="Project"
+            icon={FolderKanban}
+            value={project}
+            onChange={setProject}
+            options={[{ value: ALL, label: "All projects" }, ...measured.map((id) => ({ value: id, label: id }))]}
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Segmented value={range} onChange={setRange} options={RANGES} />
-          <MenuPicker value={env} onChange={setEnv} options={ENVS} icon={Globe} />
-          <button
-            onClick={() => setLive((l) => !l)}
-            className={cn(
-              "ring-focus flex h-9 items-center gap-2 rounded-md border px-3 text-[0.8125rem] font-medium transition-colors",
-              live ? "border-ok/30 bg-ok/10 text-ok" : "border-border bg-secondary text-muted-foreground",
-            )}
-          >
-            {live ? <LiveDot size={7} /> : <span className="size-1.75 rounded-full bg-muted-foreground/50" />} Live
-          </button>
-          <Button variant="secondary" size="icon-lg" aria-label="Refresh" onClick={() => setReplay((n) => n + 1)}>
-            <RefreshCw size={15} />
-          </Button>
+      </header>
+
+      <div className="mt-6 space-y-5">
+        <div className="grid rounded-3xl border border-border max-lg:divide-y max-lg:divide-border lg:grid-cols-[17rem_minmax(0,1fr)] lg:divide-x lg:divide-border">
+          <MetricList metrics={metrics} selected={metric.id} onSelect={(id: MetricId) => setSelected(id)} />
+          <MetricChart
+            metric={metric}
+            unusual={unusual}
+            range={range}
+            hasRelease={releases.some(({ name }) => name === LATEST_RELEASE.name)}
+            percentile={percentile}
+            onPercentile={setPercentile}
+          />
         </div>
+        {unusual && (
+          <Movement
+            key={`${metric.id}-${range.value}-${project}`}
+            metric={metric}
+            unusual={unusual}
+            explanation={explain(metric, unusual, issues, range)}
+            range={range}
+          />
+        )}
       </div>
 
-      {/* AI insight strip */}
-      {stripOpen && (
-        <Card highlight className="border-primary/20 px-4 py-3.5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-              <Sparkles size={16} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <StreamText key={replay} text={INSIGHT} className="text-[0.8125rem] text-foreground/90" />
-            </div>
-            <button
-              onClick={() => setExplain(TIMINGS[0])}
-              className="hidden shrink-0 items-center gap-1 text-[0.78125rem] font-medium text-primary hover:underline sm:flex"
-            >
-              Explain
-            </button>
-            <button
-              onClick={() => setStripOpen(false)}
-              aria-label="Dismiss"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        </Card>
-      )}
-
-      {/* filter bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="w-full sm:w-65">
-          <SearchInput placeholder="Search metrics…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-        <div className="flex flex-1 flex-wrap items-center gap-1.5">
-          {TAG_FILTERS.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => toggleTag(t.key)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.71875rem] transition-colors",
-                tags.includes(t.key)
-                  ? "border-primary/40 bg-primary/12 text-primary"
-                  : "border-border bg-card text-muted-foreground hover:bg-accent",
-              )}
-            >
-              {t.key}
-              <span className="text-[0.625rem] opacity-60">{t.count}</span>
-            </button>
-          ))}
-          {tags.length > 0 && (
-            <button onClick={() => setTags([])} className="ml-1 text-[0.75rem] text-muted-foreground hover:text-foreground">
-              Clear
-            </button>
-          )}
+      <div className="mt-10 space-y-10">
+        <ReleaseHealth releases={releases} />
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <HourHeatmap key={project} days={errorsByHour(issues)} />
+          <Breakdown issues={issues} range={range} />
         </div>
       </div>
-
-      {/* sections */}
-      {empty ? (
-        <div className="py-16 text-center text-sm text-muted-foreground">No metrics match “{query}”.</div>
-      ) : (
-        <div className="space-y-7">
-          {sections.map(
-            (s) =>
-              s.items.length > 0 && (
-                <section key={s.title}>
-                  <SectionTitle icon={s.icon} action={<span className="text-[0.6875rem] text-muted-foreground">{s.items.length} metrics</span>}>
-                    {s.title}
-                  </SectionTitle>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {s.items.map((m) => (
-                      <MetricCard key={m.name} metric={m} onExplain={setExplain} />
-                    ))}
-                  </div>
-                </section>
-              ),
-          )}
-        </div>
-      )}
-
-      <ExplainSheet metric={explain} onClose={() => setExplain(null)} />
     </div>
   );
 }

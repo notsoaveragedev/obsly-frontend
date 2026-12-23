@@ -14,6 +14,8 @@ export const rangeHours = (range: Range) => range.buckets * range.hoursPerBucket
 // only events between these two moments count
 export type Window = { fromHoursAgo: number; toHoursAgo: number };
 
+export const ALL_TIME: Window = { fromHoursAgo: Infinity, toHoursAgo: 0 };
+
 const HALF_HOURS = 14 * 24 * 2;
 const ageOf = (halfHour: number) => (HALF_HOURS - 1 - halfHour) / 2;
 const UNIT_HOURS: Record<string, number> = { s: 1 / 3600, m: 1 / 60, h: 1, d: 24 };
@@ -45,13 +47,17 @@ function halfHours(issue: Issue) {
   });
 }
 
-// events per bucket for the chosen range, plus the total of the range before it
+// events per bucket for the chosen range, and for the range before it
 export function timeline(issue: Issue, { buckets, hoursPerBucket }: Range, { fromHoursAgo, toHoursAgo }: Window) {
   const size = hoursPerBucket * 2;
   const counts = halfHours(issue).map((count, i) => (ageOf(i) < fromHoursAgo && ageOf(i) >= toHoursAgo ? count : 0));
   const start = HALF_HOURS - buckets * size;
-  const values = Array.from({ length: buckets }, (_, i) => sum(counts.slice(start + i * size, start + (i + 1) * size)));
-  return { values, total: sum(values), before: sum(counts.slice(start - buckets * size, start)) };
+  const bucketsFrom = (first: number) =>
+    Array.from({ length: buckets }, (_, i) => sum(counts.slice(first + i * size, first + (i + 1) * size)));
+
+  const values = bucketsFrom(start);
+  const valuesBefore = bucketsFrom(start - buckets * size);
+  return { values, valuesBefore, total: sum(values), before: sum(valuesBefore) };
 }
 
 // adds neighbours together, so a tiny chart shows the shape and not the noise
