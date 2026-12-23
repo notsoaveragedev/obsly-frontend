@@ -2,10 +2,10 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const VARIANTS = {
-  primary: "landing-button-primary",
-  dark: "landing-button-dark",
-  light: "landing-button-light",
-  ghost: "landing-button-ghost",
+  primary: "brand-button-primary",
+  dark: "brand-button-dark",
+  light: "brand-button-light",
+  ghost: "brand-button-ghost",
 };
 
 type ActionLinkProps = {
@@ -17,7 +17,7 @@ type ActionLinkProps = {
 
 export function ActionLink({ href, variant = "primary", className, children }: ActionLinkProps) {
   return (
-    <Link href={href} className={cn("landing-button", VARIANTS[variant], className)}>
+    <Link href={href} className={cn("brand-button", VARIANTS[variant], className)}>
       {children}
     </Link>
   );

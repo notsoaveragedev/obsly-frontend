@@ -1,4 +1,4 @@
-import type { ArtName } from "./art";
+import type { ArtName } from "@/lib/art";
 
 type InstallStep = { id: "package" | "key" | "test"; title: string; body: string; art: ArtName };
 

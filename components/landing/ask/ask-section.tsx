@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useInView } from "@/components/landing/use-in-view";
+import { useInView } from "@/lib/use-in-view";
 import { AskBox } from "./ask-box";
 import { QuestionList } from "./question-list";
 import { useAskDemo } from "./use-ask-demo";
@@ -16,7 +16,7 @@ export function AskSection() {
     <section ref={ref} id="ask" aria-labelledby="ask-title" className="bg-(--stone) py-20 lg:py-32">
       <div className="landing-wrap">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <h2 id="ask-title" className="landing-h2">
+          <h2 id="ask-title" className="brand-h2">
             Still unsure? <br className="max-sm:hidden" />
             Ask the crash.
           </h2>

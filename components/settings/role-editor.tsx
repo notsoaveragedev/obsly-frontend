@@ -79,7 +79,7 @@ export function RoleEditor({ draft, onOpenChange, onChange, onSave }: RoleEditor
               onChange={(e) => onChange({ ...draft, name: e.target.value })}
             />
             <div>
-              <div className="mb-1.5 text-[0.78125rem] font-medium text-foreground/85">Description</div>
+              <div className="mb-1.5 text-sm font-medium text-foreground">Description</div>
               <textarea
                 rows={2}
                 placeholder="What is this role for?"

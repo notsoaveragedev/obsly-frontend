@@ -26,12 +26,15 @@ export function SubmitButton({
       type={type}
       onClick={onClick}
       disabled={disabled || busy}
+      aria-busy={busy}
       className={cn(
-        "ring-focus flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 disabled:opacity-70",
+        "brand-button brand-button-primary w-full cursor-pointer disabled:cursor-default",
+        !busy && "disabled:opacity-60",
         className,
       )}
     >
-      {busy ? <Spinner /> : children}
+      {busy && <Spinner />}
+      {children}
     </button>
   );
 }

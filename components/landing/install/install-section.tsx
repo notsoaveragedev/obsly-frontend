@@ -1,4 +1,4 @@
-import { PaintedPanel } from "@/components/landing/painted-panel";
+import { PaintedPanel } from "@/components/painted-panel";
 import { INSTALL_STEPS } from "@/lib/landing/install";
 import { KeyDemo, PackageDemo } from "./step-demos";
 import { TestDemo } from "./test-demo";
@@ -30,7 +30,7 @@ function Step({ id, title, body, art }: (typeof INSTALL_STEPS)[number]) {
 export function InstallSection() {
   return (
     <section id="install" aria-labelledby="install-title" className="install-scope landing-wrap pt-20 lg:pt-32">
-      <h2 id="install-title" className="landing-h2">
+      <h2 id="install-title" className="brand-h2">
         Three steps to your first caught crash
       </h2>
       <ol className="install-stage">

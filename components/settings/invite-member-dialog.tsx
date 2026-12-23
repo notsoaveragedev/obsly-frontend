@@ -70,7 +70,7 @@ export function InviteMemberDialog({ open, onOpenChange, roles, onInvite }: Invi
           </div>
 
           <div className="mt-4">
-            <div className="mb-1.5 text-[0.78125rem] font-medium text-foreground/85">Role</div>
+            <div className="mb-1.5 text-sm font-medium text-foreground">Role</div>
             <div className="space-y-2">
               {roles.map((r) => {
                 const active = role === r.name;

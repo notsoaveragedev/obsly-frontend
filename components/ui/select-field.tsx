@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FieldNote } from "@/components/ui/field-note";
 
 type Option = { value: string; label: string };
 
@@ -26,26 +28,34 @@ export function SelectField({
   value,
   ...props
 }: SelectFieldProps) {
+  const id = useId();
+  const noteId = `${id}-note`;
+
   return (
-    <label className="block">
+    <div>
       {label && (
-        <div className="mb-1.5 text-[0.78125rem] font-medium text-foreground/85">{label}</div>
+        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-foreground">
+          {label}
+        </label>
       )}
       <div
         className={cn(
-          "flex h-11 items-center gap-2.5 rounded-lg border bg-card px-3 transition focus-within:ring-2",
+          "relative flex h-11 items-center gap-2.5 rounded-lg border bg-card px-3 transition focus-within:ring-2",
           error
-            ? "border-danger/50 focus-within:border-danger focus-within:ring-danger/20"
-            : "border-border focus-within:border-primary/40 focus-within:ring-ring/30",
+            ? "border-danger focus-within:ring-danger/25"
+            : "border-input focus-within:border-primary focus-within:ring-ring/25",
           containerClassName,
         )}
       >
         {Icon && <Icon size={16} className="shrink-0 text-muted-foreground" />}
         <select
+          id={id}
           value={value}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? noteId : undefined}
           className={cn(
-            "h-full w-full appearance-none bg-transparent text-sm outline-none",
-            value ? "text-foreground" : "text-muted-foreground/60",
+            "h-full w-full cursor-pointer appearance-none bg-transparent text-base outline-none sm:text-sm",
+            value ? "text-foreground" : "text-muted-foreground",
             className,
           )}
           {...props}
@@ -63,7 +73,7 @@ export function SelectField({
         </select>
         <ChevronDown size={16} className="pointer-events-none shrink-0 text-muted-foreground" />
       </div>
-      {error && <div className="mt-1.5 text-[0.71875rem] text-danger">{error}</div>}
-    </label>
+      <FieldNote id={noteId} error={error} />
+    </div>
   );
 }

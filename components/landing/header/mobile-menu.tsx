@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { ActionLink } from "@/components/landing/action-link";
+import { ActionLink } from "@/components/action-link";
 import { NAV_LINKS, SIGN_IN, START } from "@/lib/landing/nav";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -27,7 +27,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link href={SIGN_IN} className="landing-button bg-(--stone)">
+        <Link href={SIGN_IN} className="brand-button bg-(--stone)">
           Sign in
         </Link>
         <ActionLink href={START}>Start free</ActionLink>

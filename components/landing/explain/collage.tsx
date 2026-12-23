@@ -1,9 +1,9 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useInView } from "@/components/landing/use-in-view";
+import { useInView } from "@/lib/use-in-view";
 import { CrashWindow } from "./crash-window";
-import { PaintedPanel } from "@/components/landing/painted-panel";
+import { PaintedPanel } from "@/components/painted-panel";
 import { ShopperPhone } from "./shopper-phone";
 import { useExplainDemo } from "./use-explain-demo";
 

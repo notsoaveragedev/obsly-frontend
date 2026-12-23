@@ -39,7 +39,7 @@ export function TestDemo() {
         type="button"
         disabled={status === "sending"}
         onClick={() => setStatus("sending")}
-        className={cn("landing-button mt-6 disabled:opacity-60", status === "received" ? "bg-(--stone)" : "bg-(--cobalt) text-white hover:bg-(--cobalt-700)")}
+        className={cn("brand-button mt-6 disabled:opacity-60", status === "received" ? "bg-(--stone)" : "bg-(--cobalt) text-white hover:bg-(--cobalt-700)")}
       >
         {status === "received" ? "Send another" : "Send a test error"}
       </button>

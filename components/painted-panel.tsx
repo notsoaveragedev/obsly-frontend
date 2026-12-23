@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { useInView } from "@/components/landing/use-in-view";
-import { ART, type ArtName } from "@/lib/landing/art";
-import { runPainting } from "@/lib/landing/art/run-painting";
+import { useInView } from "@/lib/use-in-view";
+import { ART, type ArtName } from "@/lib/art";
+import { runPainting } from "@/lib/art/run-painting";
 import { cn } from "@/lib/utils";
 
 const BASE_COLOR: Record<ArtName, string> = {
@@ -23,6 +23,7 @@ const BASE_COLOR: Record<ArtName, string> = {
   path: "none",
   water: "var(--cobalt-400)",
   ink: "none",
+  night: "var(--cobalt-deep)",
 };
 
 type PaintedPanelProps = {
@@ -52,7 +53,8 @@ export function PaintedPanel({ art, width = 480, height = 640, seconds = 0, marg
     if (!strokes) return;
     // people who ask for less motion only get to see the finished picture
     canvas.dataset.painting = "true";
-    return runPainting(strokes, seconds, () => delete canvas.dataset.painting);
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return runPainting(strokes, isStill ? 0 : seconds, () => delete canvas.dataset.painting);
   }, [art, width, height, seconds, seen, ref]);
 
   return (

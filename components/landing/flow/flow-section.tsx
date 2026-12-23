@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { useInView } from "@/components/landing/use-in-view";
+import { useInView } from "@/lib/use-in-view";
 import { FLOW_TABS } from "@/lib/landing/flow";
 import { wrap } from "@/lib/landing/tab-strip";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export function FlowSection() {
         onBlur={() => setIsHeld(false)}
       >
         <div className="landing-wrap text-center">
-          <h2 id="flow-title" className="landing-h2 mx-auto max-w-[13em]">
+          <h2 id="flow-title" className="brand-h2 mx-auto max-w-[13em]">
             From first alert to a drafted fix
           </h2>
           <div className="mx-auto mt-6 mb-8 grid max-w-[34ch] text-lg text-(--ink-soft) lg:max-w-none lg:text-xl">

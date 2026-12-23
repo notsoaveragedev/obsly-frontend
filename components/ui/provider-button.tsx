@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 type ProviderButtonProps = {
   icon: React.ReactNode;
   label: string;
+  ariaLabel?: string;
   onClick?: () => void;
   busy?: boolean;
   disabled?: boolean;
@@ -16,6 +17,7 @@ type ProviderButtonProps = {
 export function ProviderButton({
   icon,
   label,
+  ariaLabel,
   onClick,
   busy,
   disabled,
@@ -24,10 +26,11 @@ export function ProviderButton({
   return (
     <button
       type="button"
+      aria-label={ariaLabel}
       onClick={onClick}
       disabled={disabled || busy}
       className={cn(
-        "ring-focus flex h-11 items-center justify-center gap-2.5 rounded-lg border border-border bg-card text-[0.84375rem] font-medium transition-colors hover:bg-accent disabled:opacity-60",
+        "ring-focus flex h-11 items-center justify-center gap-2.5 cursor-pointer rounded-lg border border-border bg-card font-medium transition-colors hover:bg-accent disabled:opacity-60",
         className,
       )}
     >

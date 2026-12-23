@@ -1,34 +1,37 @@
 import { z } from "zod";
 
+// the form lists each rule under the field
+const MISSING = "Add what is missing below";
+
 // strong password rules for signup / reset
 export const passwordSchema = z
   .string()
-  .min(8, "Password must be at least 8 characters")
-  .regex(/[A-Z]/, "Add an uppercase letter")
-  .regex(/[a-z]/, "Add a lowercase letter")
-  .regex(/\d/, "Add a number")
-  .regex(/[^A-Za-z0-9]/, "Add a special character");
+  .min(8, MISSING)
+  .regex(/[A-Z]/, MISSING)
+  .regex(/[a-z]/, MISSING)
+  .regex(/\d/, MISSING)
+  .regex(/[^A-Za-z0-9]/, MISSING);
 
 export const loginSchema = z.object({
-  email: z.email("Please enter a valid email"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  email: z.email("Enter an email like you@company.com"),
+  password: z.string().min(1, "Enter your password"),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
 export const signupSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  company: z.string().min(1, "Company name is required"),
-  country: z.string().min(1, "Please select your country"),
-  email: z.email("Please enter a valid email"),
+  name: z.string().min(1, "Enter your name"),
+  company: z.string().min(1, "Enter your company"),
+  country: z.string().min(1, "Choose a country"),
+  email: z.email("Enter an email like you@company.com"),
   password: passwordSchema,
-  agree: z.boolean().refine((v) => v === true, { message: "You must accept the terms" }),
+  agree: z.boolean().refine((v) => v === true, { message: "Agree to the terms to continue" }),
 });
 
 export type SignupValues = z.infer<typeof signupSchema>;
 
 export const forgotSchema = z.object({
-  email: z.email("Please enter a valid email"),
+  email: z.email("Enter an email like you@company.com"),
 });
 
 export type ForgotValues = z.infer<typeof forgotSchema>;
@@ -36,10 +39,10 @@ export type ForgotValues = z.infer<typeof forgotSchema>;
 export const resetSchema = z
   .object({
     password: passwordSchema,
-    confirm: z.string().min(1, "Please confirm your password"),
+    confirm: z.string().min(1, "Type the password again"),
   })
   .refine((data) => data.password === data.confirm, {
-    message: "Passwords don't match",
+    message: "This does not match the password above",
     path: ["confirm"],
   });
 

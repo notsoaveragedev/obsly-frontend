@@ -1,5 +1,5 @@
-import { FISSURE, fissureX, groundHeight, riverWidth, riverX } from "@/lib/landing/art/valley/terrain";
-import { project, viewFor } from "@/lib/landing/art/valley/view";
+import { FISSURE, fissureX, groundHeight, riverWidth, riverX } from "@/lib/art/valley/terrain";
+import { project, viewFor } from "@/lib/art/valley/view";
 
 const POINTS = 48;
 

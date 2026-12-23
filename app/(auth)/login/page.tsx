@@ -1,92 +1,28 @@
-"use client";
+import type { Metadata } from "next";
+import { Check } from "lucide-react";
+import { AuthPage } from "@/components/auth/auth-page";
+import { LoginForm } from "@/components/auth/login-form";
 
-import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { z } from "zod";
-import { Mail, Lock, ArrowRight } from "lucide-react";
-import { APP_HOME, setToken } from "@/lib/auth";
-import { loginSchema } from "@/lib/validations/auth";
-import { InputField } from "@/components/ui/input-field";
-import { PasswordStrength } from "@/components/ui/password-strength";
-import { OrDivider } from "@/components/ui/or-divider";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { AuthCard } from "@/components/auth/auth-card";
-import { SocialAuth } from "@/components/auth/social-auth";
+export const metadata: Metadata = { title: "Sign in" };
 
-type FieldErrors = { email?: string; password?: string };
-
-export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [busy, setBusy] = useState(false);
-
-  const submit = () => {
-    const result = loginSchema.safeParse({ email, password });
-    if (!result.success) {
-      const { fieldErrors } = z.flattenError(result.error);
-      setErrors({ email: fieldErrors.email?.[0], password: fieldErrors.password?.[0] });
-      return;
-    }
-    setErrors({});
-    setBusy(true);
-    setToken();
-    setTimeout(() => router.push(APP_HOME), 700);
-  };
-
+function PasswordChanged() {
   return (
-    <AuthCard
-      eyebrow="Welcome back"
-      title="Sign in to Obsly"
-      sub="Pick up where you left off — your projects are still being watched."
+    <span role="status" className="flex items-center gap-2.5 font-medium text-foreground">
+      <Check size={18} className="shrink-0 text-primary" aria-hidden />
+      Password changed. Sign in with the new one.
+    </span>
+  );
+}
+
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { reset } = await searchParams;
+  return (
+    <AuthPage
+      title="Sign in"
+      sub={reset === "done" ? <PasswordChanged /> : "Your issues are where you left them."}
+      switchTo={{ prompt: "New to Obsly?", label: "Create an account", href: "/signup" }}
     >
-      <SocialAuth />
-      <OrDivider />
-      <div className="space-y-3.5">
-        <InputField
-          label="Work email"
-          type="email"
-          icon={Mail}
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setErrors((prev) => ({ ...prev, email: undefined }));
-          }}
-          error={errors.email}
-          placeholder="you@company.com"
-        />
-        <div>
-          <InputField
-            label="Password"
-            type="password"
-            icon={Lock}
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              setErrors((prev) => ({ ...prev, password: undefined }));
-            }}
-            error={errors.password}
-            placeholder="••••••••"
-            right={
-              <Link href="/forgot" className="text-xs font-medium text-primary hover:underline">
-                Forgot password?
-              </Link>
-            }
-          />
-          <PasswordStrength value={password} />
-        </div>
-        <SubmitButton onClick={submit} busy={busy}>
-          Sign in <ArrowRight size={15} />
-        </SubmitButton>
-      </div>
-      <p className="text-center text-[0.8125rem] text-muted-foreground">
-        New to Obsly?{" "}
-        <Link href="/signup" className="font-medium text-primary hover:underline">
-          Create an account
-        </Link>
-      </p>
-    </AuthCard>
+      <LoginForm />
+    </AuthPage>
   );
 }

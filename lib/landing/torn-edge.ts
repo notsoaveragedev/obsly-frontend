@@ -1,4 +1,4 @@
-import { seeded } from "./art/brush";
+import { seeded } from "@/lib/art/brush";
 
 const WIDTH = 1440;
 const STEP = 9;

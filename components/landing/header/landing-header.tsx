@@ -59,7 +59,7 @@ export function LandingHeader() {
           <Link href={SIGN_IN} className="header-link hidden sm:block">
             Sign in
           </Link>
-          <Link href={START} className="landing-button header-cta">
+          <Link href={START} className="brand-button header-cta">
             Start free
           </Link>
           <MenuButton ref={toggleRef} isOpen={isOpen} onToggle={() => setIsOpen(!isOpen)} />

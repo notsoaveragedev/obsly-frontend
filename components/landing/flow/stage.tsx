@@ -1,7 +1,7 @@
 "use client";
 
 import { FLOW_TABS } from "@/lib/landing/flow";
-import { PaintedPanel } from "@/components/landing/painted-panel";
+import { PaintedPanel } from "@/components/painted-panel";
 import { MOCKS } from "./mocks";
 
 type StageProps = { id: string; active: number };

@@ -1,7 +1,7 @@
 "use client";
 
-import { useInView } from "@/components/landing/use-in-view";
-import { duskWave } from "@/lib/landing/art/dusk";
+import { useInView } from "@/lib/use-in-view";
+import { duskWave } from "@/lib/art/dusk";
 
 const SIZE = { w: 1440, h: 1000 };
 // the slice of the painting above the copy

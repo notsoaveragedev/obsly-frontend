@@ -11,6 +11,7 @@ import { Hero } from "@/components/landing/hero/hero";
 import { InstallSection } from "@/components/landing/install/install-section";
 import { SiteFooter } from "@/components/site-footer/site-footer";
 import { FOOTER_COLUMNS } from "@/lib/landing/footer";
+import "@/app/brand.css";
 import "@/components/landing/landing.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="landing">
+    <div className="brand landing">
       <LandingHeader />
       <main>
         <Hero />

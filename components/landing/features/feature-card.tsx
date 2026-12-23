@@ -1,6 +1,6 @@
 "use client";
 
-import { useInView } from "../use-in-view";
+import { useInView } from "@/lib/use-in-view";
 import type { Feature } from "./feature-list";
 import { FeatureStage } from "./feature-stage";
 
@@ -15,7 +15,7 @@ export function FeatureCard({ index, name, title, titleEnd, body, proof, paintin
       <span aria-hidden className="feature-marker" style={{ viewTimelineName: timeline(index) }} />
       <article className="feature-card" data-tone={name} style={{ "--next-card": timeline(index + 1) } as React.CSSProperties}>
         <div className="feature-text">
-          <h3 className="landing-h3">
+          <h3 className="brand-h3">
             {title} <span className="feature-title-end">{titleEnd}</span>
           </h3>
           <p className="feature-body">{body}</p>

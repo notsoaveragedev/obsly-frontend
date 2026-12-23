@@ -9,7 +9,7 @@ const ICONS = { line: FileCode, steps: Route, fix: GitPullRequestDraft };
 function Intro() {
   return (
     <div className="explain-intro">
-      <h2 id="explain-title" className="landing-h2 max-w-[9em]">
+      <h2 id="explain-title" className="brand-h2 max-w-[9em]">
         A crash report you can actually read
       </h2>
       <p className="mt-6 max-w-[34ch] text-lg leading-relaxed text-(--ink-soft) lg:text-xl">
@@ -23,7 +23,7 @@ function Intro() {
 function Points() {
   return (
     <div className="explain-points">
-      <h3 className="landing-h3 max-w-[12em]">Every explanation comes with its evidence.</h3>
+      <h3 className="brand-h3 max-w-[12em]">Every explanation comes with its evidence.</h3>
       <ul className="mt-8 lg:mt-12">
         {EXPLAIN_POINTS.map(({ art, lead, rest }) => {
           const Icon = ICONS[art];

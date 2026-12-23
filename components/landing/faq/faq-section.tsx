@@ -4,7 +4,7 @@ import "./faq.css";
 export function FaqSection() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="landing-wrap grid gap-10 pt-20 pb-24 lg:grid-cols-[5fr_7fr] lg:gap-20 lg:pt-36 lg:pb-32">
-      <h2 id="faq-title" className="landing-h2 lg:sticky lg:top-32 lg:self-start">
+      <h2 id="faq-title" className="brand-h2 lg:sticky lg:top-32 lg:self-start">
         Fair questions before you add another script
       </h2>
       <div>

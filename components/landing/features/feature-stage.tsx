@@ -1,5 +1,5 @@
-import type { ArtName } from "@/lib/landing/art";
-import { PaintedPanel } from "../painted-panel";
+import type { ArtName } from "@/lib/art";
+import { PaintedPanel } from "@/components/painted-panel";
 
 const SIZE = { width: 560, height: 675 };
 

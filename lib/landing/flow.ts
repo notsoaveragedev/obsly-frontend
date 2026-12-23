@@ -1,4 +1,4 @@
-import { seeded } from "./art/brush";
+import { seeded } from "@/lib/art/brush";
 
 export const FLOW_TABS = [
   { id: "issues", name: "Issues", summary: "One row for each problem, however many times it fired." },

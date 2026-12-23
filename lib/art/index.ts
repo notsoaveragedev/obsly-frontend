@@ -3,6 +3,7 @@ import { paintInk, paintWater } from "./cover";
 import { paintDusk } from "./dusk";
 import { paintFault } from "./fault";
 import { paintGather, paintPaper } from "./gather";
+import { paintNight } from "./night";
 import { paintField, paintPath } from "./path";
 import { paintLines, paintStorm } from "./settle";
 import { paintStrata } from "./strata";
@@ -31,6 +32,8 @@ export const ART = {
   path: paintPath,
   water: paintWater,
   ink: paintInk,
+  // the account pages
+  night: paintNight,
 } satisfies Record<string, Painter>;
 
 export type ArtName = keyof typeof ART;

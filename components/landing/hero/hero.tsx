@@ -1,4 +1,4 @@
-import { ActionLink } from "../action-link";
+import { ActionLink } from "@/components/action-link";
 import { HeroStage } from "./hero-stage";
 import "./hero.css";
 
@@ -9,7 +9,7 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="hero">
       <HeroStage />
       <div className="landing-wrap hero-copy">
-        <h1 id="hero-title" className="landing-h1">
+        <h1 id="hero-title" className="brand-h1">
           {HEADLINE.map((line, index) => (
             <span key={line} className="hero-line" style={{ "--line": index } as React.CSSProperties}>
               <span>{line} </span>

@@ -1,5 +1,5 @@
-import { ActionLink } from "@/components/landing/action-link";
-import { PaintedPanel } from "@/components/landing/painted-panel";
+import { ActionLink } from "@/components/action-link";
+import { PaintedPanel } from "@/components/painted-panel";
 import { SIGN_IN, START } from "@/lib/landing/nav";
 import { Signals } from "./signals";
 import "./closing.css";
@@ -12,7 +12,7 @@ export function ClosingSection() {
       </div>
       <Signals />
       <div className="landing-wrap relative pt-8 pb-8 text-white lg:pb-14">
-        <h2 id="closing-title" className="landing-h1 max-w-[9.5em]">
+        <h2 id="closing-title" className="brand-h1 max-w-[9.5em]">
           The next crash can explain itself
         </h2>
         <p className="mt-6 max-w-[38ch] text-lg leading-relaxed text-white/80 lg:text-xl">

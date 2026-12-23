@@ -1,7 +1,7 @@
 "use client";
 
-import { PaintedPanel } from "../painted-panel";
-import { useInView } from "../use-in-view";
+import { PaintedPanel } from "@/components/painted-panel";
+import { useInView } from "@/lib/use-in-view";
 import { fissureLine, riverLane } from "./river";
 
 // phones get their own picture instead of a slice of the wide one

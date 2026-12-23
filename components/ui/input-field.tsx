@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FieldNote } from "@/components/ui/field-note";
 
 // reusable labeled input with optional icon, password toggle, hint, and error
 type InputFieldProps = React.ComponentProps<"input"> & {
@@ -21,19 +22,28 @@ export function InputField({
   hint,
   error,
   type = "text",
+  id,
   className,
   containerClassName,
+  "aria-describedby": describedBy,
   ...props
 }: InputFieldProps) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const noteId = `${inputId}-note`;
   const [show, setShow] = useState(false);
   const isPassword = type === "password";
   const inputType = isPassword && show ? "text" : type;
 
   return (
-    <label className="block">
+    <div>
       {(label || right) && (
-        <div className="mb-1.5 flex items-center justify-between">
-          {label && <span className="text-[0.78125rem] font-medium text-foreground/85">{label}</span>}
+        <div className="mb-1.5 flex items-center justify-between gap-3">
+          {label && (
+            <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+              {label}
+            </label>
+          )}
           {right}
         </div>
       )}
@@ -41,16 +51,20 @@ export function InputField({
         className={cn(
           "flex h-11 items-center gap-2.5 rounded-lg border bg-card px-3 transition focus-within:ring-2",
           error
-            ? "border-danger/50 focus-within:border-danger focus-within:ring-danger/20"
-            : "border-border focus-within:border-primary/40 focus-within:ring-ring/30",
+            ? "border-danger focus-within:ring-danger/25"
+            : "border-input focus-within:border-primary focus-within:ring-ring/25",
           containerClassName,
         )}
       >
         {Icon && <Icon size={16} className="shrink-0 text-muted-foreground" />}
         <input
+          id={inputId}
           type={inputType}
+          aria-invalid={Boolean(error)}
+          aria-describedby={cn((error || hint) && noteId, describedBy) || undefined}
+          spellCheck={type === "email" || isPassword ? false : undefined}
           className={cn(
-            "h-full w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/60",
+            "h-full w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm",
             className,
           )}
           {...props}
@@ -58,18 +72,15 @@ export function InputField({
         {isPassword && (
           <button
             type="button"
+            aria-label={show ? "Hide password" : "Show password"}
             onClick={() => setShow((s) => !s)}
-            className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+            className="ring-focus -mr-2.5 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
           >
             {show ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         )}
       </div>
-      {error ? (
-        <div className="mt-1.5 text-[0.71875rem] text-danger">{error}</div>
-      ) : hint ? (
-        <div className="mt-1.5 text-[0.71875rem] text-muted-foreground">{hint}</div>
-      ) : null}
-    </label>
+      <FieldNote id={noteId} error={error} hint={hint} />
+    </div>
   );
 }
