@@ -13,16 +13,16 @@ export function Invites() {
   const { projects } = useProjects();
   const { invites, change } = useSettings();
 
-  const resend = ({ email }: Invite) => {
-    change({ invites: invites.map((invite) => (invite.email === email ? { ...invite, sent: "just now" } : invite)) });
+  const resend = ({ email, role }: Invite) => {
+    change({ invites: invites.map((invite) => (invite.email === email ? { ...invite, sent: "just now" } : invite)) }, { action: "invite.sent", metadata: { email, role } });
     toast.success("Invite sent again", `The older link to ${email} no longer works.`);
   };
 
   const cancel = (cancelled: Invite) => {
     const { email } = cancelled;
     const others = (list: Invite[]) => list.filter((invite) => invite.email !== email);
-    const undo = () => change((current) => ({ invites: [cancelled, ...others(current.invites)] }));
-    change({ invites: others(invites) });
+    const undo = () => change((current) => ({ invites: [cancelled, ...others(current.invites)] }), { action: "invite.sent", metadata: { email, role: cancelled.role } });
+    change({ invites: others(invites) }, { action: "invite.revoked", metadata: { email } });
     toast.success("Invite cancelled", `The link sent to ${email} no longer works.`, { label: "Undo", onClick: undo });
   };
 

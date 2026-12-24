@@ -36,7 +36,7 @@ function InviteForm({ onClose, emailRef }: InviteFormProps) {
     const problem = findProblem(address);
     setError(problem);
     if (problem) return emailRef.current?.focus();
-    change({ invites: [{ email: address, role, access, sent: "just now" }, ...invites] });
+    change({ invites: [{ email: address, role, access, sent: "just now" }, ...invites] }, { action: "invite.sent", metadata: { email: address, role } });
     toast.success("Invite sent", `${address} has 7 days to accept it.`);
     onClose();
   };

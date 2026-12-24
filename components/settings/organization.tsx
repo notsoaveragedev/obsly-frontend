@@ -19,7 +19,7 @@ function LogoRow() {
   const uploadButton = useRef<HTMLButtonElement>(null);
 
   const remove = () => {
-    change({ org: { ...org, logo: undefined } });
+    change({ org: { ...org, logo: undefined } }, { action: "org.updated", metadata: { logo: null } });
     uploadButton.current?.focus();
   };
 
@@ -40,7 +40,7 @@ function LogoRow() {
         title="Organization logo"
         description="A square image works best."
         shape="square"
-        onSave={(logo) => change({ org: { ...org, logo } })}
+        onSave={(logo) => change({ org: { ...org, logo } }, { action: "org.updated", metadata: { logo: "new" } })}
       />
     </SettingRow>
   );
@@ -60,7 +60,11 @@ function Names() {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSave) return;
-    change({ org: next });
+    const changed = {
+      ...(next.name !== org.name && { name: next.name }),
+      ...(next.address !== org.address && { address: next.address }),
+    };
+    change({ org: next }, { action: "org.updated", metadata: changed });
     setName(next.name);
     setAddress(next.address);
     toast.success("Organization saved");

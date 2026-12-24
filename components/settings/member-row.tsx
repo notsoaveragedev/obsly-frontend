@@ -19,8 +19,9 @@ export function MemberRow({ member, onEditAccess, onRemove }: MemberRowProps) {
   const isLocked = isOnlyOwner(member, members);
 
   const changeRole = (next: string) => {
-    changeMember(id, { role: next });
-    toast.success(`${name} is now ${next}`, undefined, { label: "Undo", onClick: () => changeMember(id, { role }) });
+    const switchRole = (from: string, to: string) => changeMember(id, { role: to }, { action: "member.role_changed", target: id, metadata: { email, from, to } });
+    switchRole(role, next);
+    toast.success(`${name} is now ${next}`, undefined, { label: "Undo", onClick: () => switchRole(next, role) });
   };
 
   return (

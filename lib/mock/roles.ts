@@ -27,7 +27,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     name: "Projects",
     permissions: [
       { key: "projects:create", label: "Create", needs: "page:projects" },
-      { key: "projects:keys", label: "Replace keys, link repositories", needs: "page:projects" },
+      { key: "projects:keys", label: "Change keys, repository and alerts", needs: "page:projects" },
       { key: "projects:delete", label: "Delete", needs: "page:projects" },
     ],
   },

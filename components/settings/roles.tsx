@@ -13,6 +13,7 @@ import { toast } from "@/components/ui/toast";
 import { PERMISSION_GROUPS, type Role } from "@/lib/mock/roles";
 import { OWNER } from "@/lib/settings/members";
 import { describeRole, togglePermission } from "@/lib/settings/permissions";
+import { useLast } from "@/lib/use-last";
 import { cn } from "@/lib/utils";
 
 // what the people and invites of a deleted role get instead
@@ -22,6 +23,7 @@ export function Roles() {
   const { roles, people, members, invites, change } = useSettings();
   const [isAdding, setIsAdding] = useState(false);
   const [deleting, setDeleting] = useState<Role | null>(null);
+  const lastDeleting = useLast(deleting);
   // a phone has room for one role at a time
   const [shown, setShown] = useState("Member");
   const newRoleButton = useRef<HTMLButtonElement>(null);
@@ -37,13 +39,15 @@ export function Roles() {
 
   const columnOf = (name: string) => cn("px-2 text-center", name !== shown && "max-md:hidden");
 
-  const toggle = (role: Role, key: string) =>
-    change({ roles: roles.map((item) => (item === role ? { ...role, permissions: togglePermission(role.permissions, key) } : item)) });
+  const toggle = (role: Role, key: string) => {
+    const permissions = togglePermission(role.permissions, key);
+    change({ roles: roles.map((item) => (item === role ? { ...role, permissions } : item)) }, { action: "role.updated", target: role.name, metadata: { permissions } });
+  };
 
   const remove = () => {
     if (!deleting) return;
     const move = <Item extends { role: string }>(item: Item) => (item.role === deleting.name ? { ...item, role: FALLBACK } : item);
-    change({ roles: roles.filter((role) => role !== deleting), people: people.map(move), invites: invites.map(move) });
+    change({ roles: roles.filter((role) => role !== deleting), people: people.map(move), invites: invites.map(move) }, { action: "role.deleted", metadata: { name: deleting.name } });
     setShown(FALLBACK);
     toast.success(`${deleting.name} deleted`);
   };
@@ -123,8 +127,8 @@ export function Roles() {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={`Delete the role ${deleting?.name}?`}
-        description={deleting && describeLoss(deleting.name)}
+        title={`Delete the role ${lastDeleting?.name}?`}
+        description={lastDeleting && describeLoss(lastDeleting.name)}
         confirmLabel="Delete role"
         destructive
         onConfirm={remove}

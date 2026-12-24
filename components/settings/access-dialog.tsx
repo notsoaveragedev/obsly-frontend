@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { toast } from "@/components/ui/toast";
 import type { Member } from "@/lib/mock/settings";
+import { useLast } from "@/lib/use-last";
 
 function AccessForm({ member, onClose }: { member: Member; onClose: () => void }) {
   const { changeMember } = useSettings();
   const [access, setAccess] = useState(member.access);
 
   const save = () => {
-    changeMember(member.id, { access });
+    changeMember(member.id, { access }, { action: "member.projects_changed", target: member.id });
     toast.success(`Access of ${member.name} saved`);
     onClose();
   };
@@ -37,10 +38,11 @@ function AccessForm({ member, onClose }: { member: Member; onClose: () => void }
 
 type AccessDialogProps = { member: Member | null; onClose: () => void };
 
-export function AccessDialog({ member, onClose }: AccessDialogProps) {
+export function AccessDialog({ member: chosen, onClose }: AccessDialogProps) {
+  const member = useLast(chosen);
   return (
     <Modal
-      open={member !== null}
+      open={chosen !== null}
       onOpenChange={(open) => !open && onClose()}
       title={member ? `What ${member.name} sees` : ""}
       description="Other projects, and their issues, stay hidden."

@@ -17,10 +17,12 @@ function PrivateFields() {
   const { privateFields, change } = useSettings();
   const [name, setName] = useState("");
 
+  const save = (fields: string[]) => change({ privateFields: fields }, { action: "org.updated", metadata: { privateFields: fields } });
+
   const add = (e: React.FormEvent) => {
     e.preventDefault();
     const field = name.trim().toLowerCase();
-    if (field && !privateFields.includes(field)) change({ privateFields: [...privateFields, field] });
+    if (field && !privateFields.includes(field)) save([...privateFields, field]);
     setName("");
   };
 
@@ -35,7 +37,7 @@ function PrivateFields() {
             <button
               type="button"
               aria-label={`Stop removing ${field}`}
-              onClick={() => change({ privateFields: privateFields.filter((other) => other !== field) })}
+              onClick={() => save(privateFields.filter((other) => other !== field))}
               className="ring-focus grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
             >
               <X size={14} />
@@ -72,7 +74,7 @@ export function DataRules() {
       <section>
         <SectionTitle>How long Obsly keeps it</SectionTitle>
         <SettingRow label="Events" note="Older events are deleted for good. The issue, its history and its counts stay.">
-          <MenuPicker label="Keep events for" value={String(keepDays)} onChange={(value) => change({ keepDays: Number(value) })} options={PERIODS} />
+          <MenuPicker label="Keep events for" value={String(keepDays)} onChange={(value) => change({ keepDays: Number(value) }, { action: "org.updated", metadata: { keepDays: value } })} options={PERIODS} />
         </SettingRow>
       </section>
     </>

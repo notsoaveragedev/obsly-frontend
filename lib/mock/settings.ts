@@ -1,4 +1,6 @@
 // the sample organization, its people and what they chose in settings
+import { ALERT_RULES, type AlertRule } from "./alert-rules";
+import { AUDIT_LOG, type AuditEntry } from "./audit-log";
 import { ROLES, type Role } from "./roles";
 
 // every project, new ones included, or only these
@@ -39,6 +41,9 @@ export type Settings = {
   people: Member[];
   invites: Invite[];
   roles: Role[];
+  alertRules: AlertRule[];
+  // newest first
+  audit: AuditEntry[];
   eventWarning: boolean;
   aiLimit: number;
   keepDays: number;
@@ -59,6 +64,8 @@ export const SETTINGS: Settings = {
     { email: "arjun@acme.io", role: "Member", access: "all", sent: "2d ago" },
   ],
   roles: ROLES,
+  alertRules: ALERT_RULES,
+  audit: AUDIT_LOG,
   eventWarning: true,
   aiLimit: 500_000,
   keepDays: 90,

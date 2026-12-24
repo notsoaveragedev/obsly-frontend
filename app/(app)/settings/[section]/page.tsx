@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
+import { AlertRules } from "@/components/settings/alert-rules";
 import { Appearance } from "@/components/settings/appearance";
+import { AuditLog } from "@/components/settings/audit-log";
 import { DataRules } from "@/components/settings/data-rules";
 import { Members } from "@/components/settings/members";
 import { Notifications } from "@/components/settings/notifications";
@@ -14,8 +16,10 @@ const PAGES: Record<string, React.ReactNode> = {
   organization: <Organization />,
   members: <Members />,
   roles: <Roles />,
+  alerts: <AlertRules />,
   usage: <Usage />,
   data: <DataRules />,
+  "audit-log": <AuditLog />,
   profile: <Profile />,
   "sign-in": <SignIn />,
   notifications: <Notifications />,

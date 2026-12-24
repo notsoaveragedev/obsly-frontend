@@ -73,7 +73,7 @@ function AiBudget() {
           </SettingRow>
         ))}
         <SettingRow label="Monthly limit" note="At the limit, explanations pause until next month. Errors keep arriving.">
-          <MenuPicker label="Monthly limit" value={String(aiLimit)} onChange={(value) => change({ aiLimit: Number(value) })} options={LIMITS} />
+          <MenuPicker label="Monthly limit" value={String(aiLimit)} onChange={(value) => change({ aiLimit: Number(value) }, { action: "org.updated", metadata: { aiLimit: value } })} options={LIMITS} />
         </SettingRow>
       </div>
     </section>
@@ -94,7 +94,7 @@ export function Usage() {
       <section>
         <SectionTitle>When events run out</SectionTitle>
         <SettingRow label="Warn the owners early" note={`An email at 80%, which is ${formatCount(PLAN.events * 0.8)} events. At the limit, new events are dropped.`}>
-          <Switch aria-label="Warn the owners early" checked={eventWarning} onCheckedChange={(checked) => change({ eventWarning: checked })} />
+          <Switch aria-label="Warn the owners early" checked={eventWarning} onCheckedChange={(checked) => change({ eventWarning: checked }, { action: "org.updated", metadata: { eventWarning: checked } })} />
         </SettingRow>
       </section>
       <AiBudget />

@@ -25,7 +25,7 @@ function NewRoleForm({ onClose, onAdded, nameRef }: NewRoleFormProps) {
       return nameRef.current?.focus();
     }
     const { permissions } = roles.find((role) => role.name === base)!;
-    change({ roles: [...roles, { name: trimmed, permissions, isCustom: true }] });
+    change({ roles: [...roles, { name: trimmed, permissions, isCustom: true }] }, { action: "role.created", metadata: { name: trimmed } });
     onAdded(trimmed);
     onClose();
   };

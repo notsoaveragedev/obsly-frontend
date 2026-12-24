@@ -37,7 +37,7 @@ export function MenuPicker({ value, onChange, options, icon: Icon, align = "end"
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align}>
         {options.map((option) => (
-          <DropdownMenuCheck key={option.value} checked={option.value === value} onClick={() => onChange(option.value)}>
+          <DropdownMenuCheck key={option.value} checked={option.value === value} onClick={() => option.value !== value && onChange(option.value)}>
             {option.label}
           </DropdownMenuCheck>
         ))}

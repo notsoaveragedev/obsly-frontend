@@ -23,10 +23,10 @@ export function DeleteProject({ project: { id, name } }: { project: Project }) {
   return (
     <DangerRow
       title="Delete this project"
-      note="Its issues, events and keys go with it."
+      note="Its issues, events, keys and alert rules go with it."
       action="Delete project"
       confirmTitle={`Delete ${name}?`}
-      confirmNote="All of its issues, events and keys are deleted. This cannot be undone."
+      confirmNote="All of its issues, events, keys and alert rules are deleted. This cannot be undone."
       requireText={name}
       onConfirm={deleteProject}
     />
