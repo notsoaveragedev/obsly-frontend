@@ -4,12 +4,12 @@ import Link from "next/link";
 import { AssignMenu } from "@/components/issues/assign-menu";
 import { messageOf, statusLabel, statusTone } from "@/components/issues/status";
 import { useIssueActions } from "@/components/issues/use-issue-actions";
+import { useSettings } from "@/components/settings/settings-provider";
 import { Sparkline } from "@/components/sparkline";
 import { Avatar } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { StatusDot } from "@/components/ui/status-dot";
 import type { Issue } from "@/lib/mock/issues";
-import { MEMBERS } from "@/lib/mock/settings";
 import { formatCount } from "@/lib/overview/format";
 import { inGroups, RANGES, timeline } from "@/lib/overview/timeline";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,8 @@ export const COLUMNS = "md:grid-cols-[minmax(0,1fr)_4.5rem_4rem_5rem] xl:grid-co
 
 function Assignee({ issue }: { issue: Issue }) {
   const { assign } = useIssueActions();
-  const member = MEMBERS.find(({ id }) => id === issue.assignee);
+  const { members } = useSettings();
+  const member = members.find(({ id }) => id === issue.assignee);
 
   return (
     <AssignMenu
@@ -34,7 +35,7 @@ function Assignee({ issue }: { issue: Issue }) {
           title={member?.name ?? "Assign"}
           className="ring-focus flex size-10 shrink-0 items-center justify-center rounded-full"
         >
-          <Avatar initials={member?.initials ?? ""} size={28} tone={member ? undefined : "border border-dashed border-foreground/40"} />
+          <Avatar initials={member?.initials ?? ""} src={member?.photo} size={28} tone={member ? undefined : "border border-dashed border-foreground/40"} />
         </button>
       }
     />

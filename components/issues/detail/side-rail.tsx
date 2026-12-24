@@ -1,6 +1,7 @@
 "use client";
 
 import { useIssueActions } from "@/components/issues/use-issue-actions";
+import { useSettings } from "@/components/settings/settings-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { BarPlot } from "@/components/ui/bar-plot";
 import { PlotRow } from "@/components/ui/plot-frame";
@@ -9,7 +10,6 @@ import { SectionTitle } from "@/components/ui/section-title";
 import type { Commit, IssueDetail } from "@/lib/mock/issue-details/types";
 import type { Issue } from "@/lib/mock/issues";
 import { LATEST_RELEASE } from "@/lib/mock/overview";
-import { MEMBERS } from "@/lib/mock/settings";
 import { formatCount } from "@/lib/overview/format";
 import { hoursAgo, RANGES, timeline } from "@/lib/overview/timeline";
 
@@ -45,7 +45,8 @@ function EventsOverTime({ issue }: { issue: Issue }) {
 
 function LikelyCommit({ issue, commit }: { issue: Issue; commit: Commit }) {
   const { assign } = useIssueActions();
-  const author = MEMBERS.find(({ id }) => id === commit.author)!;
+  const { people } = useSettings();
+  const author = people.find(({ id }) => id === commit.author)!;
   const isAssigned = issue.assignee === author.id;
 
   return (
@@ -57,12 +58,14 @@ function LikelyCommit({ issue, commit }: { issue: Issue; commit: Commit }) {
           {commit.hash}, {commit.file}
         </p>
         <p className="mt-3 flex items-center gap-2.5 text-sm">
-          <Avatar initials={author.initials} size={28} /> {author.name}
+          <Avatar initials={author.initials} src={author.photo} size={28} /> {author.name}
           <span className="text-muted-foreground">{commit.when}</span>
         </p>
-        <Button size="xl" variant="outline" className="mt-4 w-full" disabled={isAssigned} onClick={() => assign([issue.id], author)}>
-          {isAssigned ? `Assigned to ${author.name}` : `Assign to ${author.name}`}
-        </Button>
+        {!author.hasLeft && (
+          <Button size="xl" variant="outline" className="mt-4 w-full" disabled={isAssigned} onClick={() => assign([issue.id], author)}>
+            {isAssigned ? `Assigned to ${author.name}` : `Assign to ${author.name}`}
+          </Button>
+        )}
       </div>
     </section>
   );

@@ -1,18 +1,14 @@
-type SettingRowProps = {
-  label: string;
-  hint?: string;
-  children?: React.ReactNode;
-};
+type SettingRowProps = { label: string; note?: React.ReactNode; children: React.ReactNode };
 
-// label + hint on the left, control on the right; divider between rows
-export function SettingRow({ label, hint, children }: SettingRowProps) {
+// what a setting is on the left, how to change it on the right
+export function SettingRow({ label, note, children }: SettingRowProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3.5 last:border-0">
-      <div className="min-w-0">
-        <div className="text-[0.8125rem] font-medium">{label}</div>
-        {hint && <div className="mt-0.5 text-[0.75rem] text-muted-foreground">{hint}</div>}
+    <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-border py-4 last:border-b">
+      <div className="min-w-0 flex-1 basis-60">
+        <p className="font-medium">{label}</p>
+        {note && <p className="mt-0.5 text-sm text-pretty text-muted-foreground">{note}</p>}
       </div>
-      <div className="shrink-0">{children}</div>
+      {children}
     </div>
   );
 }

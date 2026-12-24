@@ -2,32 +2,31 @@
 
 import { useState } from "react";
 import { useIssues } from "@/components/issues/issues-provider";
+import { useSettings } from "@/components/settings/settings-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { HistoryEntry } from "@/lib/mock/issue-details/types";
 import type { Issue } from "@/lib/mock/issues";
-import { MEMBERS } from "@/lib/mock/settings";
+import type { Member } from "@/lib/mock/settings";
 
-const ME = MEMBERS[0];
-
-type Entry = { id: string; who: string; initials?: string; text: string; when: string; isComment?: boolean };
+type Entry = { id: string; who: string; initials?: string; photo?: string; text: string; when: string; isComment?: boolean };
 
 // what happened before now: Obsly found it, someone worked on it, and maybe it came back
-function historyOf({ id, firstSeen, release, quiet }: Issue, history: HistoryEntry[]): Entry[] {
+function historyOf({ id, firstSeen, release, quiet }: Issue, history: HistoryEntry[], people: Member[]): Entry[] {
   const seen = { id: `${id}-first`, who: "Obsly", text: "saw this for the first time", when: firstSeen };
   const back = quiet && { id: `${id}-back`, who: "Obsly", text: `reopened this because it came back after ${release}`, when: `${quiet.toHoursAgo}h ago` };
   const byPeople = history.map((entry, i) => {
-    const { name, initials } = MEMBERS.find((member) => member.id === entry.who)!;
-    return { ...entry, id: `${id}-${i}`, who: name, initials };
+    const { name, initials, photo } = people.find((member) => member.id === entry.who)!;
+    return { ...entry, id: `${id}-${i}`, who: name, initials, photo };
   });
   return [seen, ...byPeople, ...(back ? [back] : [])];
 }
 
-function EntryRow({ who, initials, text, when, isComment }: Entry) {
+function EntryRow({ who, initials, photo, text, when, isComment }: Entry) {
   return (
     <li className="flex gap-3">
-      <Avatar initials={initials ?? "Ob"} size={28} tone={initials ? undefined : "bg-muted text-muted-foreground"} />
+      <Avatar initials={initials ?? "Ob"} src={photo} size={28} tone={initials ? undefined : "bg-muted text-muted-foreground"} />
       <div className="min-w-0 flex-1 pt-1 text-sm">
         <p>
           <span className="font-medium">{who}</span> {!isComment && text} <span className="whitespace-nowrap text-muted-foreground">{when}</span>
@@ -40,11 +39,12 @@ function EntryRow({ who, initials, text, when, isComment }: Entry) {
 
 export function Activity({ issue, history = [] }: { issue: Issue; history?: HistoryEntry[] }) {
   const { log, comment } = useIssues();
+  const { me, people } = useSettings();
   const [draft, setDraft] = useState("");
 
   const recent: Entry[] = log
     .filter((entry) => entry.issueIds.includes(issue.id))
-    .map(({ id, kind, text }) => ({ id, who: ME.name, initials: ME.initials, text, when: "just now", isComment: kind === "comment" }));
+    .map(({ id, kind, text }) => ({ id, who: me.name, initials: me.initials, photo: me.photo, text, when: "just now", isComment: kind === "comment" }));
 
   const send = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +56,7 @@ export function Activity({ issue, history = [] }: { issue: Issue; history?: Hist
     <section>
       <SectionTitle>Activity</SectionTitle>
       <ul className="space-y-4">
-        {[...historyOf(issue, history), ...recent].map((entry) => (
+        {[...historyOf(issue, history, people), ...recent].map((entry) => (
           <EntryRow key={entry.id} {...entry} />
         ))}
       </ul>

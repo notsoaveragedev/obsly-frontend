@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { useSettings } from "@/components/settings/settings-provider";
+import { Avatar } from "@/components/ui/avatar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { clearToken } from "@/lib/auth";
 
 // who is signed in, and the way out
 export function Account() {
   const router = useRouter();
+  const { me } = useSettings();
   const [isLeaving, setIsLeaving] = useState(false);
 
   const logOut = () => {
@@ -18,12 +21,10 @@ export function Account() {
 
   return (
     <div className="flex items-center gap-3 px-1">
-      <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-(--cobalt-100) text-xs font-semibold text-(--cobalt-700)">
-        MR
-      </span>
+      <Avatar initials={me.initials} src={me.photo} size={36} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">Mara Reyes</p>
-        <p className="truncate text-xs text-muted-foreground">mara@acme.io</p>
+        <p className="truncate text-sm font-medium">{me.name}</p>
+        <p className="truncate text-xs text-muted-foreground">{me.email}</p>
       </div>
       <button
         onClick={() => setIsLeaving(true)}

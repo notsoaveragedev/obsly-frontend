@@ -12,39 +12,33 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useProjects } from "@/components/projects/projects-provider";
+import { useSettings } from "@/components/settings/settings-provider";
 import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input-field";
 import { Modal } from "@/components/ui/modal";
+import { OrgMark } from "@/components/ui/org-mark";
 import { toast } from "@/components/ui/toast";
 import { ORGS, type Org } from "@/lib/mock/orgs";
-
-// the org initial on a cobalt square
-function OrgMark({ initial }: { initial: string }) {
-  return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
-      {initial}
-    </span>
-  );
-}
 
 const countOf = (projects: number) => `${projects} ${projects === 1 ? "project" : "projects"}`;
 
 export function OrgSwitcher() {
   const { projects } = useProjects();
+  const { org: mine } = useSettings();
   const [savedOrgs, setOrgs] = useState<Org[]>(ORGS);
   const [orgId, setOrgId] = useState(ORGS[0].id);
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
-  // the sample projects belong to the first organization
-  const orgs = savedOrgs.map((org) => (org.id === ORGS[0].id ? { ...org, projects: projects.length } : org));
+  // the sample projects and settings belong to the first organization
+  const orgs = savedOrgs.map((org) => (org.id === ORGS[0].id ? { ...org, name: mine.name, logo: mine.logo, projects: projects.length } : org));
   const current = orgs.find((o) => o.id === orgId) ?? orgs[0];
 
   const createOrg = () => {
     const trimmed = name.trim();
     if (!trimmed) return;
     const id = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "org";
-    const org: Org = { id, name: trimmed, plan: "Free", projects: 0, initial: trimmed[0].toUpperCase() };
+    const org: Org = { id, name: trimmed, plan: "Free", projects: 0 };
     setOrgs((xs) => [...xs, org]);
     setOrgId(id);
     setName("");
@@ -56,7 +50,7 @@ export function OrgSwitcher() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger className="ring-focus flex w-full items-center gap-2.5 rounded-xl border border-border bg-background p-2 pr-3 text-left transition-colors hover:border-foreground/25 aria-expanded:border-foreground/25">
-          <OrgMark initial={current.initial} />
+          <OrgMark name={current.name} logo={current.logo} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold">{current.name}</div>
             <div className="truncate text-xs text-muted-foreground">
@@ -71,7 +65,7 @@ export function OrgSwitcher() {
             <DropdownMenuLabel>Organizations</DropdownMenuLabel>
             {orgs.map((org) => (
               <DropdownMenuItem key={org.id} onClick={() => setOrgId(org.id)}>
-                <OrgMark initial={org.initial} />
+                <OrgMark name={org.name} logo={org.logo} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium">{org.name}</div>
                   <div className="truncate text-xs text-muted-foreground">

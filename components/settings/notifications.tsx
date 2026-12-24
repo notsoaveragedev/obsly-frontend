@@ -1,43 +1,76 @@
 "use client";
 
-import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
+import { AccessChoice } from "@/components/settings/access-choice";
 import { SettingRow } from "@/components/settings/setting-row";
-import { toast } from "@/components/ui/toast";
+import { useSettings } from "@/components/settings/settings-provider";
+import { Checkbox } from "@/components/ui/checkbox";
+import { MenuPicker } from "@/components/ui/menu-picker";
+import { SectionTitle } from "@/components/ui/section-title";
+import type { Alert } from "@/lib/mock/settings";
 
-const ALERTS = [
-  { key: "errors", label: "New error issues", hint: "A brand-new issue is seen in production" },
-  { key: "anomalies", label: "AI anomaly alerts", hint: "Obsly detects a metric anomaly or spike" },
-  { key: "resolved", label: "Regression / re-opened", hint: "A resolved issue starts happening again" },
+const PACES = [
+  { value: "now", label: "Right away" },
+  { value: "hour", label: "Once an hour" },
+  { value: "day", label: "Once a day" },
 ];
 
+const CHANNELS = [
+  { key: "email", label: "Email" },
+  { key: "app", label: "In Obsly" },
+] as const;
+
+function AlertRow({ alert, onToggle }: { alert: Alert; onToggle: (channel: "email" | "app") => void }) {
+  return (
+    <li className="flex items-center border-t border-border py-2.5 last:border-b">
+      <div className="min-w-0 flex-1 pr-4">
+        <p className="font-medium">{alert.name}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{alert.note}</p>
+      </div>
+      {CHANNELS.map(({ key, label }) => (
+        <span key={key} className="grid w-16 place-items-center">
+          <Checkbox label={`${alert.name}: ${label}`} checked={alert[key]} onChange={() => onToggle(key)} />
+        </span>
+      ))}
+    </li>
+  );
+}
+
 export function Notifications() {
-  const [on, setOn] = useState<Record<string, boolean>>({
-    errors: true,
-    anomalies: true,
-    resolved: true,
-  });
-  const toggle = (key: string) => (checked: boolean) => {
-    setOn((o) => ({ ...o, [key]: checked }));
-    const label = ALERTS.find((a) => a.key === key)?.label ?? "Notification";
-    toast.success("Preferences updated", `${label} alerts turned ${checked ? "on" : "off"}.`);
-  };
+  const { alerts, alertProjects, emailPace, change } = useSettings();
+  const hasEmail = alerts.some(({ email }) => email);
+
+  const toggle = (id: string, channel: "email" | "app") =>
+    change({ alerts: alerts.map((alert) => (alert.id === id ? { ...alert, [channel]: !alert[channel] } : alert)) });
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-base font-semibold">Notifications</h2>
-        <p className="text-[0.78125rem] text-muted-foreground">Choose what Obsly pings you about.</p>
-      </div>
-
-      <Card className="p-5">
-        {ALERTS.map((a) => (
-          <SettingRow key={a.key} label={a.label} hint={a.hint}>
-            <Switch checked={on[a.key]} onCheckedChange={toggle(a.key)} />
+    <>
+      <section>
+        <SectionTitle note="Only for you, your team chooses for themselves">Notifications</SectionTitle>
+        <div aria-hidden className="flex justify-end pb-2 text-sm text-muted-foreground">
+          {CHANNELS.map(({ key, label }) => (
+            <span key={key} className="w-16 text-center whitespace-nowrap">
+              {label}
+            </span>
+          ))}
+        </div>
+        <ul>
+          {alerts.map((alert) => (
+            <AlertRow key={alert.id} alert={alert} onToggle={(channel) => toggle(alert.id, channel)} />
+          ))}
+        </ul>
+      </section>
+      {hasEmail && (
+        <section>
+          <SectionTitle>Emails</SectionTitle>
+          <SettingRow label="How often" note="An error that happens 500 times is still one line in one email.">
+            <MenuPicker label="How often" value={emailPace} onChange={(value) => change({ emailPace: value })} options={PACES} />
           </SettingRow>
-        ))}
-      </Card>
-    </div>
+        </section>
+      )}
+      <section>
+        <SectionTitle note="Mentions and assignments do not depend on this list">Projects you follow</SectionTitle>
+        <AccessChoice value={alertProjects} onChange={(value) => change({ alertProjects: value })} />
+      </section>
+    </>
   );
 }

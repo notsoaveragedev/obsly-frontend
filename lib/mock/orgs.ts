@@ -4,11 +4,11 @@ export type Org = {
   name: string;
   plan: "Pro" | "Team" | "Free";
   projects: number;
-  initial: string;
+  logo?: string;
 };
 
 export const ORGS: Org[] = [
-  { id: "acme", name: "Acme Inc", plan: "Pro", projects: 4, initial: "A" },
-  { id: "northwind", name: "Northwind", plan: "Team", projects: 2, initial: "N" },
-  { id: "hooli", name: "Hooli", plan: "Free", projects: 1, initial: "H" },
+  { id: "acme", name: "Acme Inc", plan: "Pro", projects: 4 },
+  { id: "northwind", name: "Northwind", plan: "Team", projects: 2 },
+  { id: "hooli", name: "Hooli", plan: "Free", projects: 1 },
 ];

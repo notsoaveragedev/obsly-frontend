@@ -1,76 +1,90 @@
-// mock data for the settings screens
+// the sample organization, its people and what they chose in settings
+import { ROLES, type Role } from "./roles";
 
-export const ORG = {
-  name: "Acme Inc",
-  slug: "acme",
-  plan: "Pro",
-  seats: { used: 6, total: 10 },
-  initial: "A",
-};
-
-export type ProjectRow = {
-  id: string;
-  name: string;
-  platform: string;
-  env: string;
-  status: "healthy" | "degraded";
-  members: number;
-  events: string;
-};
-
-export const SETTINGS_PROJECTS: ProjectRow[] = [
-  { id: "web-storefront", name: "web-storefront", platform: "Next.js", env: "production", status: "degraded", members: 6, events: "184k" },
-  { id: "checkout-api", name: "checkout-api", platform: "Node", env: "production", status: "degraded", members: 4, events: "92k" },
-  { id: "mobile-ios", name: "mobile-ios", platform: "Swift", env: "production", status: "healthy", members: 3, events: "41k" },
-  { id: "edge-workers", name: "edge-workers", platform: "Cloudflare", env: "staging", status: "healthy", members: 2, events: "8k" },
-];
-
-// role is a free string so custom RBAC roles work; project ids scope visibility
-export type MemberRole = string;
+// every project, new ones included, or only these
+export type Access = "all" | string[];
 
 export type Member = {
   id: string;
   name: string;
   email: string;
-  role: MemberRole;
+  role: string;
   initials: string;
-  tone: string;
+  photo?: string;
   lastActive: string;
-  projects: string[]; // assigned project ids
+  access: Access;
+  // still named in the history of issues, but no longer in the organization
+  hasLeft?: boolean;
 };
+
+// the person who is signed in
+export const ME = "mara";
 
 export const MEMBERS: Member[] = [
-  { id: "mara", name: "Mara Reyes", email: "mara@acme.io", role: "Owner", initials: "MR", tone: "bg-primary/15 text-primary", lastActive: "now", projects: ["web-storefront", "checkout-api", "mobile-ios", "edge-workers"] },
-  { id: "dev", name: "Dev Patel", email: "dev@acme.io", role: "Admin", initials: "DP", tone: "bg-warn/15 text-warn", lastActive: "12m ago", projects: ["web-storefront", "checkout-api", "mobile-ios", "edge-workers"] },
-  { id: "sara", name: "Sara Lin", email: "sara@acme.io", role: "Member", initials: "SL", tone: "bg-ok/15 text-ok", lastActive: "2h ago", projects: ["web-storefront", "checkout-api"] },
-  { id: "tom", name: "Tom Okafor", email: "tom@acme.io", role: "Member", initials: "TO", tone: "bg-danger/15 text-danger", lastActive: "1d ago", projects: ["web-storefront"] },
-  { id: "nina", name: "Nina Costa", email: "nina@acme.io", role: "Viewer", initials: "NC", tone: "bg-primary/15 text-primary", lastActive: "3d ago", projects: ["mobile-ios"] },
+  { id: "mara", name: "Mara Reyes", email: "mara@acme.io", role: "Owner", initials: "MR", lastActive: "now", access: "all" },
+  { id: "dev", name: "Dev Patel", email: "dev@acme.io", role: "Admin", initials: "DP", lastActive: "12m ago", access: "all" },
+  { id: "sara", name: "Sara Lin", email: "sara@acme.io", role: "Member", initials: "SL", lastActive: "2h ago", access: ["web-storefront", "checkout-api"] },
+  { id: "tom", name: "Tom Okafor", email: "tom@acme.io", role: "Member", initials: "TO", lastActive: "1d ago", access: ["web-storefront"] },
+  { id: "nina", name: "Nina Costa", email: "nina@acme.io", role: "Viewer", initials: "NC", lastActive: "3d ago", access: ["mobile-ios"] },
 ];
 
-export type Invite = {
-  id: string;
-  email: string;
-  role: MemberRole;
-  sentAgo: string;
+export type Invite = { email: string; role: string; access: Access; sent: string };
+
+export type Session = { id: string; device: string; isPhone?: boolean; browser: string; place: string; lastActive: string; isCurrent?: boolean };
+
+export type Alert = { id: string; name: string; note: string; email: boolean; app: boolean };
+
+export type Settings = {
+  org: { name: string; address: string; logo?: string };
+  people: Member[];
+  invites: Invite[];
+  roles: Role[];
+  eventWarning: boolean;
+  aiLimit: number;
+  keepDays: number;
+  // field names whose values are removed, on top of what is always removed
+  privateFields: string[];
+  sessions: Session[];
+  hasTwoFactor: boolean;
+  alerts: Alert[];
+  alertProjects: Access;
+  emailPace: string;
 };
 
-export const INVITES: Invite[] = [
-  { id: "i1", email: "arjun@acme.io", role: "Member", sentAgo: "sent 2d ago" },
-  { id: "i2", email: "lea@contractor.dev", role: "Viewer", sentAgo: "sent 5h ago" },
-];
-
-export type Session = {
-  id: string;
-  device: string;
-  browser: string;
-  location: string;
-  ip: string;
-  lastActive: string;
-  current: boolean;
+export const SETTINGS: Settings = {
+  org: { name: "Acme Inc", address: "acme" },
+  people: MEMBERS,
+  invites: [
+    { email: "lea@contractor.dev", role: "Viewer", access: ["web-storefront"], sent: "5h ago" },
+    { email: "arjun@acme.io", role: "Member", access: "all", sent: "2d ago" },
+  ],
+  roles: ROLES,
+  eventWarning: true,
+  aiLimit: 500_000,
+  keepDays: 90,
+  privateFields: ["phone"],
+  sessions: [
+    { id: "s1", device: "MacBook Pro", browser: "Chrome", place: "Bengaluru, India", lastActive: "Active now", isCurrent: true },
+    { id: "s2", device: "iPhone 15", isPhone: true, browser: "Safari", place: "Bengaluru, India", lastActive: "3h ago" },
+    { id: "s3", device: "Windows PC", browser: "Edge", place: "Mumbai, India", lastActive: "2d ago" },
+  ],
+  hasTwoFactor: true,
+  alerts: [
+    { id: "new", name: "A new issue", note: "An error nobody has seen before", email: true, app: true },
+    { id: "back", name: "An issue comes back", note: "It was resolved, and it happened again", email: true, app: true },
+    { id: "spike", name: "Something unusual in a metric", note: "Errors, speed or crashes far from normal", email: true, app: true },
+    { id: "assigned", name: "An issue is assigned to you", note: "By a person on your team", email: true, app: true },
+    { id: "mention", name: "Someone mentions you", note: "In a comment on an issue", email: false, app: true },
+  ],
+  alertProjects: "all",
+  emailPace: "hour",
 };
 
-export const SESSIONS: Session[] = [
-  { id: "s1", device: "MacBook Pro", browser: "Chrome 141", location: "Bengaluru, IN", ip: "103.42.18.7", lastActive: "Active now", current: true },
-  { id: "s2", device: "iPhone 15", browser: "Safari (iOS)", location: "Bengaluru, IN", ip: "103.42.18.9", lastActive: "3h ago", current: false },
-  { id: "s3", device: "Windows PC", browser: "Edge 140", location: "Mumbai, IN", ip: "49.36.220.5", lastActive: "2d ago", current: false },
+// what the plan includes each month
+export const PLAN = { name: "Pro", events: 10_000, seats: 10 };
+
+// AI tokens used so far this month
+export const AI_USE = [
+  { name: "Explaining issues", tokens: 142_600 },
+  { name: "Answering questions", tokens: 41_300 },
 ];

@@ -1,110 +1,135 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, Pencil, Eye, Trash2 } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Fragment, useRef, useState } from "react";
+import { Check, Plus } from "lucide-react";
+import { NewRoleDialog } from "@/components/settings/new-role-dialog";
+import { useSettings } from "@/components/settings/settings-provider";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { RoleEditor } from "@/components/settings/role-editor";
+import { MenuPicker } from "@/components/ui/menu-picker";
+import { SectionTitle } from "@/components/ui/section-title";
 import { toast } from "@/components/ui/toast";
-import { DEFAULT_ROLES, PERMISSION_COUNT, type Role } from "@/lib/mock/rbac";
+import { PERMISSION_GROUPS, type Role } from "@/lib/mock/roles";
+import { OWNER } from "@/lib/settings/members";
+import { describeRole, togglePermission } from "@/lib/settings/permissions";
+import { cn } from "@/lib/utils";
 
-const blankRole = (): Role => ({
-  id: "",
-  name: "",
-  description: "",
-  color: "warn",
-  members: 0,
-  permissions: ["nav:overview"],
-});
+// what the people and invites of a deleted role get instead
+const FALLBACK = "Viewer";
 
 export function Roles() {
-  const [roles, setRoles] = useState<Role[]>(DEFAULT_ROLES);
-  const [draft, setDraft] = useState<Role | null>(null);
-  const [toDelete, setToDelete] = useState<Role | null>(null);
+  const { roles, people, members, invites, change } = useSettings();
+  const [isAdding, setIsAdding] = useState(false);
+  const [deleting, setDeleting] = useState<Role | null>(null);
+  // a phone has room for one role at a time
+  const [shown, setShown] = useState("Member");
+  const newRoleButton = useRef<HTMLButtonElement>(null);
 
-  const save = () => {
-    if (!draft) return;
-    const isNew = draft.id === "";
-    if (isNew) {
-      setRoles((rs) => [...rs, { ...draft, id: crypto.randomUUID() }]);
-    } else {
-      setRoles((rs) => rs.map((r) => (r.id === draft.id ? draft : r)));
-    }
-    setDraft(null);
-    toast.success(isNew ? "Role created" : "Role updated", `${draft.name} has ${draft.permissions.length} permissions.`);
+  const countOf = (name: string) => members.filter(({ role }) => role === name).length;
+  const describePeople = (name: string) => (countOf(name) === 1 ? "1 person" : `${countOf(name)} people`);
+
+  const describeLoss = (name: string) => {
+    const invited = invites.filter(({ role }) => role === name).length;
+    const holders = [countOf(name) > 0 && describePeople(name), invited > 0 && (invited === 1 ? "1 invite" : `${invited} invites`)].filter(Boolean);
+    return holders.length ? `${holders.join(" and ")} with this role will get ${FALLBACK} instead.` : "Nobody has it now.";
   };
 
+  const columnOf = (name: string) => cn("px-2 text-center", name !== shown && "max-md:hidden");
+
+  const toggle = (role: Role, key: string) =>
+    change({ roles: roles.map((item) => (item === role ? { ...role, permissions: togglePermission(role.permissions, key) } : item)) });
+
+  const remove = () => {
+    if (!deleting) return;
+    const move = <Item extends { role: string }>(item: Item) => (item.role === deleting.name ? { ...item, role: FALLBACK } : item);
+    change({ roles: roles.filter((role) => role !== deleting), people: people.map(move), invites: invites.map(move) });
+    setShown(FALLBACK);
+    toast.success(`${deleting.name} deleted`);
+  };
+
+  const newRole = (
+    <Button size="xl" variant="outline" ref={newRoleButton} onClick={() => setIsAdding(true)}>
+      <Plus /> New role
+    </Button>
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-semibold">Roles &amp; permissions</h2>
-          <p className="text-[0.78125rem] text-muted-foreground">Control what each role can see in the sidebar and do across the app.</p>
-        </div>
-        <Button onClick={() => setDraft(blankRole())}>
-          <Plus size={14} /> New role
-        </Button>
+    <section>
+      <SectionTitle note="Turning off a page also turns off what people can do there" action={newRole}>
+        Roles
+      </SectionTitle>
+      <div className="mb-3 md:hidden">
+        <MenuPicker label="Role" align="start" value={shown} onChange={setShown} options={roles.map(({ name }) => ({ value: name, label: name }))} />
       </div>
-
-      <div className="space-y-2.5">
-        {roles.map((role) => (
-          <Card key={role.id} className="flex items-start gap-3 p-4">
-            <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `hsl(var(--${role.color}))` }} />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[0.84375rem] font-semibold">{role.name}</span>
-                {role.system && <Badge tone="muted">Built-in</Badge>}
-              </div>
-              <p className="mt-0.5 text-[0.75rem] text-muted-foreground">{role.description}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-muted-foreground">
-                <span>{role.members} {role.members === 1 ? "member" : "members"}</span>
-                <span className="text-muted-foreground/40">·</span>
-                <span>
-                  <span className="font-medium text-foreground/80">{role.permissions.length}</span>/{PERMISSION_COUNT} permissions
-                </span>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <Button variant="secondary" size="sm" onClick={() => setDraft({ ...role })}>
-                {role.locked ? <Eye size={13} /> : <Pencil size={13} />}
-                {role.locked ? "View" : "Edit"}
-              </Button>
-              {!role.system && (
-                <button
-                  onClick={() => setToDelete(role)}
-                  aria-label={`Delete ${role.name}`}
-                  className="ring-focus flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-danger/12 hover:text-danger"
-                >
-                  <Trash2 size={15} />
-                </button>
-              )}
-            </div>
-          </Card>
-        ))}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="align-bottom">
+              <td />
+              {roles.map((role) => (
+                <th key={role.name} scope="col" title={describeRole(role)} className={cn(columnOf(role.name), "min-w-22 pb-3 font-normal")}>
+                  <span className="block font-semibold break-words">{role.name}</span>
+                  <span className="block text-muted-foreground">{describePeople(role.name)}</span>
+                  {role.isCustom && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${role.name}`}
+                      onClick={() => setDeleting(role)}
+                      className="ring-focus rounded-md py-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {PERMISSION_GROUPS.map((group) => (
+              <Fragment key={group.name}>
+                <tr>
+                  <th scope="colgroup" colSpan={roles.length + 1} className="border-t border-border pt-5 pb-2 text-left font-semibold">
+                    {group.name}
+                  </th>
+                </tr>
+                {group.permissions.map(({ key, label }) => (
+                  <tr key={key} className="group">
+                    <th scope="row" className="min-w-40 rounded-l-lg py-0.5 pl-3 text-left font-normal group-hover:bg-muted/60">
+                      {label}
+                    </th>
+                    {roles.map((role) => (
+                      <td key={role.name} className={cn(columnOf(role.name), "py-0.5 group-hover:bg-muted/60 last:rounded-r-lg")}>
+                        <span className="grid h-10 place-items-center">
+                          {role.name === OWNER ? (
+                            <>
+                              <Check size={17} aria-hidden className="text-muted-foreground" />
+                              <span className="sr-only">Always</span>
+                            </>
+                          ) : (
+                            <Checkbox label={`${role.name}: ${label}`} checked={role.permissions.includes(key)} onChange={() => toggle(role, key)} />
+                          )}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
       </div>
-
-      <RoleEditor draft={draft} onOpenChange={(o) => !o && setDraft(null)} onChange={setDraft} onSave={save} />
-
+      <NewRoleDialog open={isAdding} onOpenChange={setIsAdding} onAdded={setShown} />
       <ConfirmDialog
-        open={!!toDelete}
-        onOpenChange={(o) => !o && setToDelete(null)}
-        title="Delete role"
-        description={
-          <>
-            Delete the <span className="font-medium text-foreground">{toDelete?.name}</span> role?{" "}
-            {toDelete && toDelete.members > 0 ? `Its ${toDelete.members} member(s) will need a new role.` : "No members currently use it."}
-          </>
-        }
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title={`Delete the role ${deleting?.name}?`}
+        description={deleting && describeLoss(deleting.name)}
         confirmLabel="Delete role"
         destructive
-        onConfirm={() => {
-          if (!toDelete) return;
-          setRoles((rs) => rs.filter((r) => r.id !== toDelete.id));
-          toast.success("Role deleted", `The ${toDelete.name} role has been removed.`);
-        }}
+        onConfirm={remove}
+        focusAfter={newRoleButton}
       />
-    </div>
+    </section>
   );
 }

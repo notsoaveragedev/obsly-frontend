@@ -10,12 +10,12 @@ import { useIssues } from "@/components/issues/issues-provider";
 import { messageOf, statusLabel, statusTone } from "@/components/issues/status";
 import { useIssueActions } from "@/components/issues/use-issue-actions";
 import { Avatar } from "@/components/ui/avatar";
+import { useSettings } from "@/components/settings/settings-provider";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { StatusDot } from "@/components/ui/status-dot";
 import { toast } from "@/components/ui/toast";
 import type { Issue } from "@/lib/mock/issues";
-import { MEMBERS } from "@/lib/mock/settings";
 
 const copyLink = async () => {
   try {
@@ -31,7 +31,8 @@ type DetailHeaderProps = { issue: Issue; onAsk: () => void };
 function Actions({ issue, onAsk }: DetailHeaderProps) {
   const { resolve, resolveInNextRelease, ignore, reopen, assign } = useIssueActions();
   const ids = [issue.id];
-  const member = MEMBERS.find(({ id }) => id === issue.assignee);
+  const { members } = useSettings();
+  const member = members.find(({ id }) => id === issue.assignee);
 
   // the pressed button disappears when the status changes, so focus moves to the one that replaces it
   const main = useRef<HTMLButtonElement>(null);
@@ -67,7 +68,7 @@ function Actions({ issue, onAsk }: DetailHeaderProps) {
         onAssign={(next) => assign(ids, next)}
         trigger={
           <Button size="xl" variant="outline">
-            <Avatar initials={member?.initials ?? ""} size={22} tone={member ? undefined : "border border-dashed border-foreground/40"} />
+            <Avatar initials={member?.initials ?? ""} src={member?.photo} size={22} tone={member ? undefined : "border border-dashed border-foreground/40"} />
             {member?.name ?? "Assign"}
           </Button>
         }
